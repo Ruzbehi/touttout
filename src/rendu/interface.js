@@ -1,0 +1,61 @@
+// Interface : HUD, écran titre et écran de fin.
+
+function dessinerHUD() {
+  rect(0, 0, LARGEUR, 44, "rgba(0,0,0,0.55)");
+  texte(`Score : ${score}`, 16, 28, 20, "#ffd54f");
+  texte("Charbons :", 180, 28, 18, "#fff");
+  for (let k = 0; k < CHARBONS_INIT; k++) {
+    ctx.fillStyle = k < joueur.charbons ? "#ff5722" : "#444";
+    ctx.beginPath();
+    ctx.arc(300 + k * 26, 22, 9, 0, 7);
+    ctx.fill();
+  }
+  texte(nomZoneCourante(), LARGEUR / 2 + 60, 28, 18, "#fff");
+  // Barre de progression vers Téta
+  rect(LARGEUR - 170, 18, 140, 8, "#555");
+  rect(LARGEUR - 170, 18, 140 * Math.min(1, joueur.x / TETA_X), 8, "#8bc34a");
+  texte(muet ? "M : son OFF" : "M : son ON", LARGEUR - 16, 38, 11, "#bbb", "right");
+}
+
+function dessinerTitre() {
+  const g = ctx.createLinearGradient(0, 0, 0, HAUTEUR);
+  g.addColorStop(0, "#1a1a40");
+  g.addColorStop(1, "#c9a227");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, LARGEUR, HAUTEUR);
+  texte("BEYROUTH JUMP", LARGEUR / 2, 170, 64, "#fff", "center");
+  texte("De l'aéroport jusqu'au taboulé de Téta", LARGEUR / 2, 220, 22, "#ffe9a8", "center");
+  texte(
+    "← → / A D : bouger   |   Espace : sauter   |   M : musique",
+    LARGEUR / 2,
+    320,
+    18,
+    "#fff",
+    "center",
+  );
+  texte(
+    "Ramasse les cafés, évite les taxis, vanettes et blocus",
+    LARGEUR / 2,
+    350,
+    18,
+    "#fff",
+    "center",
+  );
+  if (Math.floor(temps * 2) % 2)
+    texte("Appuie sur Espace ou Entrée", LARGEUR / 2, 440, 26, "#ffd54f", "center");
+}
+
+function dessinerFin() {
+  rect(0, 0, LARGEUR, HAUTEUR, "rgba(0,0,0,0.65)");
+  const gagne = etat === "gagne";
+  texte(
+    gagne ? "Sahtein ! Téta est fière de toi" : "Plus de charbons… le narguilé est éteint",
+    LARGEUR / 2,
+    220,
+    38,
+    gagne ? "#8bc34a" : "#ff7043",
+    "center",
+  );
+  texte(`Score final : ${score}`, LARGEUR / 2, 275, 26, "#ffd54f", "center");
+  texte("Espace ou Entrée pour rejouer", LARGEUR / 2, 340, 20, "#fff", "center");
+}

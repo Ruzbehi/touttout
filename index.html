@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Beyrouth Jump</title>
+    <style>
+      body {
+        margin: 0;
+        background: #111;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+      canvas {
+        background: #000;
+        width: min(100vw, calc(100vh * 16 / 9));
+        height: auto;
+        border: 2px solid #c9a227;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="jeu" width="960" height="540"></canvas>
+
+    <!-- Scripts classiques (pas de modules : le jeu s'ouvre directement en file://).
+         L'ordre compte : un fichier ne peut utiliser au chargement que ce qui précède. -->
+
+    <!-- Configuration -->
+    <script src="src/config.js"></script>
+
+    <!-- Moteur : sprites, outils de dessin, canvas et état -->
+    <script src="src/moteur/sprites.js"></script>
+    <script src="src/moteur/outils.js"></script>
+    <script src="src/moteur/etat.js"></script>
+
+    <!-- Sprites (SVG et PNG), par thème -->
+    <script src="src/sprites/gameplay.js"></script>
+    <script src="src/sprites/communs.js"></script>
+    <script src="src/sprites/aeroport.js"></script>
+    <script src="src/sprites/tariq.js"></script>
+    <script src="src/sprites/tariq-trafic.js"></script>
+    <script src="src/sprites/hamra.js"></script>
+    <script src="src/sprites/corniche.js"></script>
+
+    <!-- Figurants de décor, rendu du fond et registre des décors -->
+    <script src="src/personnages/figurants.js"></script>
+    <script src="src/rendu/decor.js"></script>
+    <script src="src/rendu/decor-registre.js"></script>
+
+    <!-- Quartiers (chacun s'enregistre dans DECORS) -->
+    <script src="src/zones/aeroport.js"></script>
+    <script src="src/zones/tariq.js"></script>
+    <script src="src/zones/hamra.js"></script>
+    <script src="src/zones/corniche/mer.js"></script>
+    <script src="src/zones/corniche/luna-park.js"></script>
+    <script src="src/zones/corniche/foule.js"></script>
+    <script src="src/zones/corniche/corniche.js"></script>
+    <script src="src/zones/autres.js"></script>
+
+    <!-- Rendu des éléments de jeu, interface, image complète -->
+    <script src="src/rendu/entites.js"></script>
+    <script src="src/rendu/interface.js"></script>
+    <script src="src/rendu/rendu.js"></script>
+
+    <!-- Jeu : audio, niveau, logique -->
+    <script src="src/jeu/audio.js"></script>
+    <script src="src/jeu/niveau.js"></script>
+    <script src="src/jeu/logique.js"></script>
+
+    <!-- Entrées et boucle principale -->
+    <script src="src/moteur/entrees.js"></script>
+    <script src="src/main.js"></script>
+  </body>
+</html>
