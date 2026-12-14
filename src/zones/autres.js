@@ -1,4 +1,4 @@
-// Décors provisoires des quartiers pas encore détaillés (Zaytouna → ABC, Chez Téta).
+// Décors provisoires des quartiers pas encore détaillés (Downtown → ABC, Chez Téta).
 
 // Bâtiment générique avec fenêtres et enseigne
 function immeuble(x, w, h, couleur, enseigne) {
@@ -13,17 +13,6 @@ function drapeau(x, c1, c2) {
   rect(x + 4, SOL_Y - 190, 46, 30, c1);
   rect(x + 4, SOL_Y - 175, 46, 6, c2);
 }
-
-DECORS.zaytouna = (x0) => {
-  const f = (dx) => x0 + dx;
-  rect(x0, SOL_Y - 70, ZONE_LARGEUR, 70, "#0277bd");
-  for (let k = 0; k < 5; k++) {
-    const bx = f(150 + k * 260);
-    rect(bx, SOL_Y - 110, 150, 40, "#fafafa");
-    rect(bx + 40, SOL_Y - 140, 60, 30, "#cfd8dc");
-    rect(bx + 74, SOL_Y - 220, 3, 80, "#555");
-  }
-};
 
 // Cinéma détruit (le Dome / l'Égyptien)
 DECORS.cinema = (x0) => {
