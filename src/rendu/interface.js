@@ -14,7 +14,7 @@ function dessinerHUD() {
   // Barre de progression vers Téta
   rect(LARGEUR - 170, 18, 140, 8, "#555");
   rect(LARGEUR - 170, 18, 140 * Math.min(1, joueur.x / TETA_X), 8, "#8bc34a");
-  texte(muet ? "M : son OFF" : "M : son ON", LARGEUR - 16, 38, 11, "#bbb", "right");
+  texte(muet ? "Son : OFF" : "Son : ON", LARGEUR - 16, 38, 11, "#bbb", "right"); // zone tactile (voir entrees.js)
 }
 
 function dessinerTitre() {
@@ -26,23 +26,24 @@ function dessinerTitre() {
   texte("BEYROUTH JUMP", LARGEUR / 2, 170, 64, "#fff", "center");
   texte("De l'aéroport jusqu'au taboulé de Téta", LARGEUR / 2, 220, 22, "#ffe9a8", "center");
   texte(
-    "← → / A D : bouger   |   Espace : sauter   |   M : musique",
+    "Tap / clic / Espace : sauter   |   appui court = petit saut, appui long = grand saut",
     LARGEUR / 2,
     320,
-    18,
+    17,
     "#fff",
     "center",
   );
   texte(
-    "Ramasse les cafés, évite les taxis, vanettes et blocus",
+    "Ramasse les cafés et saute par-dessus taxis, vanettes et manifestants",
     LARGEUR / 2,
     350,
     18,
     "#fff",
     "center",
   );
+  texte("Attention aux avions MEA : ne saute pas sous eux !", LARGEUR / 2, 378, 18, "#fff", "center");
   if (Math.floor(temps * 2) % 2)
-    texte("Appuie sur Espace ou Entrée", LARGEUR / 2, 440, 26, "#ffd54f", "center");
+    texte("Tape ou appuie sur Espace", LARGEUR / 2, 440, 26, "#ffd54f", "center");
 }
 
 function dessinerFin() {
@@ -57,5 +58,5 @@ function dessinerFin() {
     "center",
   );
   texte(`Score final : ${score}`, LARGEUR / 2, 275, 26, "#ffd54f", "center");
-  texte("Espace ou Entrée pour rejouer", LARGEUR / 2, 340, 20, "#fff", "center");
+  texte("Tape ou appuie sur Espace pour rejouer", LARGEUR / 2, 340, 20, "#fff", "center");
 }

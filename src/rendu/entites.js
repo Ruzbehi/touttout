@@ -1,15 +1,8 @@
-// Rendu des éléments de jeu : plateformes, cafés, ennemis, joueur et Téta.
+// Rendu des éléments de jeu : sol, cafés, ennemis, joueur et Téta.
 
-function dessinerPlateformes() {
-  for (const p of plateformes) {
-    if (p.sol) {
-      rect(p.x, p.y, p.w, 70, "#4e4e4e");
-      rect(p.x, p.y, p.w, 6, "#777");
-      continue;
-    }
-    rect(p.x, p.y, p.w, p.h, "#a0522d");
-    rect(p.x, p.y, p.w, 5, "#cd853f");
-  }
+function dessinerSol() {
+  rect(cam, SOL_Y, LARGEUR, 70, "#4e4e4e");
+  rect(cam, SOL_Y, LARGEUR, 6, "#777");
 }
 
 // Tasse de café (sprite) qui flotte doucement
@@ -18,15 +11,16 @@ function dessinerCafe(c) {
   sprite("cafe", c.x, y, 1, 0, CAFE_W / 2, CAFE_H / 2);
 }
 
-// Voiture (taxi ou vanette) : sprite nez à droite, retourné quand elle roule vers la gauche
+// Voiture (taxi ou vanette) qui roule vers le joueur (sprite nez à droite, donc retourné)
 function dessinerVoiture(v) {
   const van = v.type === "van",
-    marge = van ? VAN_MARGE_BAS : TAXI_MARGE_BAS;
+    marge = van ? VAN_MARGE_BAS : TAXI_MARGE_BAS,
+    cx = xVoiture(v) + v.w / 2;
   ctx.fillStyle = "rgba(0,0,0,0.25)";
   ctx.beginPath(); // ombre sous les roues
-  ctx.ellipse(v.x + v.w / 2, SOL_Y, v.w * 0.45, 5, 0, 0, 7);
+  ctx.ellipse(cx, SOL_Y, v.w * 0.45, 5, 0, 0, 7);
   ctx.fill();
-  sprite(van ? "vanette" : "taxi", v.x + v.w / 2, SOL_Y + marge, 1, 0, v.w / 2, v.h, v.dir < 0);
+  sprite(van ? "vanette" : "taxi", cx, SOL_Y + marge, 1, 0, v.w / 2, v.h, true);
 }
 
 // Blocus : pneus en feu + manifestants
@@ -45,28 +39,25 @@ function dessinerBlocus(b) {
   }
   ctx.fillStyle = "#222";
   ctx.beginPath();
-  ctx.arc(b.x + b.w + 14, SOL_Y - 40, 7, 0, 7);
+  ctx.arc(b.x + 94, SOL_Y - 40, 7, 0, 7);
   ctx.fill(); // manifestant
-  rect(b.x + b.w + 8, SOL_Y - 33, 12, 33, "#c0392b");
-  rect(b.x + b.w + 22, SOL_Y - 70, 3, 40, "#888");
-  rect(b.x + b.w + 25, SOL_Y - 70, 26, 16, "#fff");
+  rect(b.x + 88, SOL_Y - 33, 12, 33, "#c0392b");
+  rect(b.x + 102, SOL_Y - 70, 3, 40, "#888");
+  rect(b.x + 105, SOL_Y - 70, 26, 16, "#fff");
 }
 
-function dessinerFeux() {
-  for (const f of feux) {
-    ctx.fillStyle = `hsl(${(temps * 600) % 360},100%,60%)`;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, 7, 0, 7);
-    ctx.fill();
-    for (let a = 0; a < 6; a++)
-      rect(
-        f.x + Math.cos(a + temps * 10) * 12,
-        f.y + Math.sin(a + temps * 10) * 12,
-        3,
-        3,
-        "#ffeb3b",
-      );
-  }
+// Avion MEA ennemi : vole droit vers la gauche (sprite nez à droite, donc retourné)
+function dessinerAvion(a) {
+  sprite(
+    "avionMEA",
+    xAvion(a),
+    a.y + AVION_VOL_H / 2,
+    AVION_VOL_W / 400,
+    0,
+    200,
+    84,
+    true,
+  );
 }
 
 // Cheikh : robe, visage, moustache, tarbouche et narguilé posé dessus
@@ -74,7 +65,7 @@ function dessinerJoueur() {
   const j = joueur;
   if (j.invincible > 0 && Math.floor(j.invincible * 12) % 2) return;
   ctx.save();
-  ctx.translate(j.x + j.w / 2, j.y);
+  ctx.translate(j.x + j.w / 2, j.y - (j.auSol ? Math.abs(Math.sin(temps * 12)) * 3 : 0)); // petit rebond de course
   ctx.scale(j.dir, 1);
   rect(-15, 28, 30, 32, "#efe6d2"); // robe
   ctx.fillStyle = "#f0c8a0";

@@ -10,13 +10,14 @@ cv.height = HAUTEUR * RES;
 let etat = "titre"; // titre | jeu | perdu | gagne
 
 let joueur,
-  plateformes,
   cafes,
   voitures,
   blocus,
-  feux,
+  avions,
   cam,
   score,
+  finT = 0, // instant de la fin de partie (pour ignorer les taps trop rapides)
   temps = 0;
 
-const touches = {};
+// Bouton de saut unique (clavier, souris ou doigt) : enfoncé ou non, et appui récent à honorer
+const appui = { enfonce: false, demande: 0 };

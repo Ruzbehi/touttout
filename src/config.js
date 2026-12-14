@@ -2,9 +2,12 @@
 
 const LARGEUR = 960,
   HAUTEUR = 540;
-const GRAVITE = 2000; // px/s²
-const VITESSE_JOUEUR = 300; // px/s
-const FORCE_SAUT = 800; // px/s
+const VITESSE_JOUEUR = 280; // px/s : défilement automatique
+const GRAVITE = 1700; // px/s²
+const FORCE_SAUT = 520; // impulsion initiale (appui bref)
+const FACTEUR_MAINTIEN = 0.3; // gravité réduite tant que l'appui est maintenu en montée : plus c'est long, plus le saut est haut et long
+const DUREE_MAX_MAINTIEN = 0.6; // secondes : au-delà, l'appui n'allonge plus le saut
+const TAMPON_SAUT = 0.12; // secondes : un appui juste avant l'atterrissage est mémorisé
 const SOL_Y = 470; // hauteur du sol
 const CAFE_W = 26.67,
   CAFE_H = 30; // mêmes valeurs que dans png();
@@ -14,20 +17,31 @@ const VAN_MARGE_BAS = 0; // pixels de jeu transparents sous les roues (à augmen
 const TAXI_W = 130,
   TAXI_H = 50; // mêmes valeurs que dans png() ; sert aussi de hitbox
 const TAXI_MARGE_BAS = 0; // pixels de jeu transparents sous les roues (à augmenter si le taxi flotte)
-const VOITURES_AEROPORT = ["taxi", "van", "van", "taxi"]; // remplace l'ancienne liste
-const ECART_VOITURES_AEROPORT = 420; // distance entre deux départs d'ennemis
+const BLOCUS_W = 130,
+  BLOCUS_H = 56; // pneus en feu + manifestant (hitbox)
+const AVION_VOL_W = 150,
+  AVION_VOL_H = 63; // avion MEA ennemi (même ratio que le PNG)
+const AVION_BAS = 120; // hauteur (au-dessus du sol) du bas de l'avion : on passe dessous en restant au sol
+const VITESSE_AVION = 220; // px/s, vers la gauche
+const VITESSE_TAXI = 150,
+  VITESSE_VAN = 110; // px/s, vers la gauche
+const CAFE_HAUT = 95; // hauteur (au-dessus du sol) du centre d'un café aérien : il faut sauter pour l'attraper
+const CAFE_BAS = 30; // idem pour un café au sol
+const ECART_CAFES = [230, 430]; // distance entre deux cafés : toujours isolés, jamais à la suite
+const ECART_OBSTACLES = [650, 950]; // distance min/max entre deux ennemis
+const DEBUT_OBSTACLES = 900; // premier ennemi, après un temps d'échauffement
+const MARGE_CAFE = 90; // distance min entre un café et un ennemi
+const MARGE_CAFE_AVION = 200; // idem de part et d'autre du point de croisement d'un avion
 const ZONE_LARGEUR = 1400; // largeur d'un quartier
 const CHARBONS_INIT = 3; // vies (charbons du narguilé)
 const DUREE_INVINCIBLE = 1.5; // secondes après un coup
 const POINTS_CAFE = 10;
-const VITESSE_TAXI = 230,
-  VITESSE_VAN = 170;
-const DELAI_FEU_ARTIFICE = 2.2; // secondes entre deux fusées
+const DELAI_REJOUER = 0.6; // secondes avant qu'un tap relance la partie depuis l'écran de fin
 
-// Taille (= hitbox), vitesse, sprite et marge basse de chaque ennemi roulant
+// Taille (= hitbox), vitesse (vers la gauche) et marge basse de chaque véhicule
 const DEFS_VEHICULES = {
-  taxi: { w: TAXI_W, h: TAXI_H, v: VITESSE_TAXI, sprite: "taxi", marge: TAXI_MARGE_BAS },
-  van: { w: VAN_W, h: VAN_H, v: VITESSE_VAN, sprite: "vanette", marge: VAN_MARGE_BAS },
+  taxi: { w: TAXI_W, h: TAXI_H, v: VITESSE_TAXI, marge: TAXI_MARGE_BAS },
+  van: { w: VAN_W, h: VAN_H, v: VITESSE_VAN, marge: VAN_MARGE_BAS },
 };
 
 // Quartiers traversés, dans l'ordre (id = décor, ciel = dégradé)

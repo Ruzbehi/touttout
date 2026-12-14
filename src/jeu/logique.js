@@ -1,90 +1,58 @@
-// Logique de jeu : entrées, déplacements, collisions, vies, zone courante.
+// Logique de jeu : saut, défilement automatique, collisions, vies, zone courante.
 
-function gererEntrees() {
-  const g = touches.ArrowLeft || touches.KeyA,
-    d = touches.ArrowRight || touches.KeyD;
-  joueur.vx = ((d ? 1 : 0) - (g ? 1 : 0)) * VITESSE_JOUEUR;
-  if (joueur.vx) joueur.dir = Math.sign(joueur.vx);
-  if ((touches.Space || touches.ArrowUp) && joueur.auSol) {
-    joueur.vy = -FORCE_SAUT;
-    joueur.auSol = false;
-    bip(520, "square", 0.1);
-  }
+// Position d'un ennemi qui avance vers la gauche à la vitesse v : il croise le joueur au point de rendez-vous o.x
+function xMobile(o, v) {
+  return o.x + ((o.x - joueur.x) * v) / VITESSE_JOUEUR;
 }
 
-// Déplacement + collisions AABB séparées par axe
-function deplacerJoueur(dt) {
+const xAvion = (a) => xMobile(a, VITESSE_AVION);
+const xVoiture = (v) => xMobile(v, v.v);
+
+// Un seul bouton : appui bref = petit saut, appui prolongé = saut plus haut et plus long
+function gererSaut(dt) {
   const j = joueur;
-  j.vy += GRAVITE * dt;
-  j.x += j.vx * dt;
-  j.x = Math.max(0, Math.min(FIN_MONDE - j.w, j.x));
-  for (const p of plateformes)
-    if (chevauche(j, p)) {
-      if (j.vx > 0) j.x = p.x - j.w;
-      else if (j.vx < 0) j.x = p.x + p.w;
-    }
+  if (appui.demande > 0) appui.demande -= dt;
+  if (appui.demande > 0 && j.auSol) {
+    j.vy = -FORCE_SAUT;
+    j.auSol = false;
+    j.maintien = 0;
+    appui.demande = 0;
+    bip(520, "square", 0.1);
+  }
+  if (j.auSol) return;
+  j.maintien += dt;
+  const gravite =
+    appui.enfonce && j.vy < 0 && j.maintien < DUREE_MAX_MAINTIEN
+      ? GRAVITE * FACTEUR_MAINTIEN
+      : GRAVITE;
+  j.vy += gravite * dt;
+}
+
+function deplacerJoueur(dt) {
+  const j = joueur,
+    sol = SOL_Y - j.h;
+  j.x = Math.min(FIN_MONDE - j.w, j.x + VITESSE_JOUEUR * dt);
   j.y += j.vy * dt;
-  j.auSol = false;
-  for (const p of plateformes)
-    if (chevauche(j, p)) {
-      if (j.vy > 0) {
-        j.y = p.y - j.h;
-        j.auSol = true;
-      } else j.y = p.y + p.h;
-      j.vy = 0;
-    }
+  if (j.y >= sol) {
+    j.y = sol;
+    j.vy = 0;
+    j.auSol = true;
+  }
 }
 
 function chevauche(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
-function deplacerEnnemis(dt) {
-  for (const v of voitures) {
-    v.x += v.dir * v.v * dt;
-    if (v.x < v.min) {
-      v.x = v.min;
-      v.dir = 1;
-    }
-    if (v.x + v.w > v.max) {
-      v.x = v.max - v.w;
-      v.dir = -1;
-    }
-  }
-  for (const b of blocus) {
-    b.t += dt;
-    if (b.t > DELAI_FEU_ARTIFICE) {
-      // tir d'une fusée
-      b.t = 0;
-      feux.push({
-        x: b.x + b.w / 2,
-        y: SOL_Y - b.h,
-        vx: (Math.random() - 0.5) * 260,
-        vy: -520,
-        vie: 1.3,
-        w: 12,
-        h: 12,
-      });
-      bip(200, "sawtooth", 0.15);
-    }
-  }
-  for (const f of feux) {
-    f.vy += GRAVITE * 0.35 * dt;
-    f.x += f.vx * dt;
-    f.y += f.vy * dt;
-    f.vie -= dt;
-  }
-  feux = feux.filter((f) => f.vie > 0);
-}
-
-function perdreCharbon(sourceX) {
+function perdreCharbon() {
   if (joueur.invincible > 0) return;
   joueur.charbons--;
   joueur.invincible = DUREE_INVINCIBLE;
-  joueur.vy = -450;
-  joueur.x += joueur.x < sourceX ? -50 : 50;
   bip(110, "sawtooth", 0.3);
-  if (joueur.charbons <= 0) etat = "perdu";
+  if (joueur.charbons <= 0) {
+    etat = "perdu";
+    finT = temps;
+  }
 }
 
 function checkCollisions() {
@@ -97,17 +65,15 @@ function checkCollisions() {
       bip(880, "triangle", 0.15);
     }
   for (const v of voitures)
-    if (chevauche(hb, { x: v.x, y: SOL_Y - v.h, w: v.w, h: v.h })) perdreCharbon(v.x + v.w / 2);
+    if (chevauche(hb, { x: xVoiture(v), y: SOL_Y - v.h, w: v.w, h: v.h })) perdreCharbon();
   for (const b of blocus)
-    if (chevauche(hb, { x: b.x, y: SOL_Y - b.h - 10, w: b.w, h: b.h + 10 }))
-      perdreCharbon(b.x + b.w / 2);
-  for (const f of feux)
-    if (chevauche(hb, f)) {
-      f.vie = 0;
-      perdreCharbon(f.x);
-    }
-  if (j.x > TETA_X - 50) {
+    if (chevauche(hb, { x: b.x, y: SOL_Y - b.h, w: b.w, h: b.h })) perdreCharbon();
+  for (const a of avions)
+    if (chevauche(hb, { x: xAvion(a) - AVION_VOL_W * 0.4, y: a.y, w: AVION_VOL_W * 0.8, h: AVION_VOL_H }))
+      perdreCharbon();
+  if (etat === "jeu" && j.x > TETA_X - 50) {
     etat = "gagne";
+    finT = temps;
     score += joueur.charbons * 50;
     bip(660, "triangle", 0.6);
   }
@@ -116,12 +82,11 @@ function checkCollisions() {
 function update(dt) {
   temps += dt;
   if (etat !== "jeu") return;
-  gererEntrees();
+  gererSaut(dt);
   deplacerJoueur(dt);
-  deplacerEnnemis(dt);
   checkCollisions();
   if (joueur.invincible > 0) joueur.invincible -= dt;
-  cam = Math.max(0, Math.min(FIN_MONDE - LARGEUR, joueur.x - LARGEUR * 0.4));
+  cam = Math.max(0, Math.min(FIN_MONDE - LARGEUR, joueur.x - LARGEUR * 0.25));
 }
 
 function zoneCourante() {

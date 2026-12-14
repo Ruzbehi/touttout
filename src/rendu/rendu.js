@@ -15,14 +15,14 @@ function draw() {
     if (z.x0 + z.largeur > cam && z.x0 < cam + LARGEUR) dessinerFond(z);
   });
 
-  dessinerPlateformes();
+  dessinerSol();
   dessinerTeta();
   cafes.forEach((c) => {
     if (!c.pris) dessinerCafe(c);
   });
   blocus.forEach(dessinerBlocus);
   voitures.forEach(dessinerVoiture);
-  dessinerFeux();
+  avions.forEach(dessinerAvion);
   dessinerJoueur();
   ctx.restore();
   dessinerHUD();

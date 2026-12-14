@@ -1,91 +1,91 @@
-// Construction du niveau (plateformes, cafés, ennemis) et démarrage d'une partie.
+// Construction du niveau (ennemis et cafés) et démarrage d'une partie.
 
-// Crée une voiture, un taxi ou un porteur qui fait des allers-retours dans sa zone (L = largeur de la zone)
-function creerVoiture(type, x0, rnd, dx, dir, L = ZONE_LARGEUR) {
-  const d = DEFS_VEHICULES[type];
+// Zones x interdites aux cafés autour d'un ennemi : { sol, air } = [début, fin]
+// Un véhicule en mouvement balaie la route entre son apparition à droite de l'écran et sa sortie à gauche :
+// aucun café au sol dans ce trajet. Un café aérien reste au-dessus des véhicules (plus haut que le van).
+function zoneInterdite(o) {
+  if (o.type === "avion") {
+    const z = [o.x - MARGE_CAFE_AVION, o.x + MARGE_CAFE_AVION];
+    return { sol: z, air: z };
+  }
+  const air = [o.x - MARGE_CAFE, o.x + o.w + MARGE_CAFE];
+  if (!o.v) return { sol: air, air };
+  const r = o.v / VITESSE_JOUEUR / (1 + o.v / VITESSE_JOUEUR);
   return {
-    type,
-    w: d.w,
-    h: d.h,
-    x: x0 + dx,
-    dir,
-    v: d.v * (0.9 + rnd() * 0.3),
-    min: x0 + 300,
-    max: x0 + L - 60,
+    sol: [
+      o.x - (o.w + LARGEUR * 0.25) * r - MARGE_CAFE / 2,
+      o.x + LARGEUR * 0.75 * r + o.w + MARGE_CAFE / 2,
+    ],
+    air,
   };
+}
+
+// Ennemis : taxis et vans qui roulent vers le joueur, blocus fixes, avions en vol, espacés au hasard
+function placerEnnemis(rnd) {
+  const TYPES = ["taxi", "van", "blocus", "avion"];
+  const interdites = [];
+  const fin = TETA_X - 500;
+  let x = DEBUT_OBSTACLES;
+  while (x < fin) {
+    const type = TYPES[Math.floor(rnd() * TYPES.length)];
+    let o;
+    if (type === "avion") {
+      // x = point de croisement avec le joueur
+      o = { type, x, y: SOL_Y - AVION_BAS - AVION_VOL_H };
+      avions.push(o);
+    } else if (type === "blocus") {
+      o = { type, x, w: BLOCUS_W, h: BLOCUS_H };
+      blocus.push(o);
+    } else {
+      const d = DEFS_VEHICULES[type];
+      o = { type, x, w: d.w, h: d.h, v: d.v };
+      voitures.push(o);
+    }
+    interdites.push(zoneInterdite(o));
+    x += ECART_OBSTACLES[0] + rnd() * (ECART_OBSTACLES[1] - ECART_OBSTACLES[0]);
+  }
+  return interdites;
+}
+
+// Cafés isolés, tantôt au sol (bas), tantôt en l'air (haut, il faut sauter), jamais dans la zone d'un ennemi
+function placerCafes(rnd, interdites) {
+  let x = 350;
+  while (x < TETA_X - 150) {
+    const haut = rnd() < 0.5,
+      zone = interdites.map((z) => (haut ? z.air : z.sol)).find(([a, b]) => x > a && x < b);
+    if (zone) {
+      x = zone[1]; // saute l'ennemi
+      continue;
+    }
+    cafes.push({ x, y: SOL_Y - (haut ? CAFE_HAUT : CAFE_BAS), pris: false });
+    x += ECART_CAFES[0] + rnd() * (ECART_CAFES[1] - ECART_CAFES[0]);
+  }
 }
 
 function construireNiveau() {
   const rnd = mulberry32(1975);
-  plateformes = [{ x: 0, y: SOL_Y, w: FIN_MONDE, h: 100, sol: true }];
   cafes = [];
   voitures = [];
   blocus = [];
-  feux = [];
-  ZONES.forEach((z, i) => {
-    const x0 = z.x0,
-      L = z.largeur,
-      ratio = L / ZONE_LARGEUR;
-    // Plateformes (+ café dessus) et cafés au sol : quantité proportionnelle à la largeur
-    for (let k = 0; k < Math.round(4 * ratio); k++) {
-      const p = {
-        x: x0 + 250 + k * 300 + rnd() * 60,
-        y: SOL_Y - (90 + rnd() * 50),
-        w: 130 + rnd() * 40,
-        h: 18,
-      };
-      plateformes.push(p);
-      cafes.push({ x: p.x + p.w / 2, y: p.y - 28, pris: false });
-    }
-    for (let k = 0; k < Math.round(3 * ratio); k++)
-      cafes.push({ x: x0 + 150 + k * 450 + rnd() * 100, y: SOL_Y - 30, pris: false });
-    if (i === ZONES.length - 1) return; // pas de danger chez Téta
-    // Voitures : zone 1 = liste fixe, autres zones = 2 par tranche de 1400 px
-    if (i === 0) {
-      VOITURES_AEROPORT.forEach((type, k) =>
-        voitures.push(
-          creerVoiture(
-            type,
-            x0,
-            rnd,
-            550 + k * ECART_VOITURES_AEROPORT + rnd() * 100,
-            k % 2 ? 1 : -1,
-            L,
-          ),
-        ),
-      );
-    } else {
-      for (let k = 0; k < Math.round(2 * ratio); k++)
-        voitures.push(
-          creerVoiture(rnd() > 0.5 ? "van" : "taxi", x0, rnd, 600 + rnd() * (L - 800), -1, L),
-        );
-    }
-    // Blocus : un par tranche de 1400 px
-    if (i > 0)
-      for (let k = 0; k < Math.round(ratio); k++)
-        blocus.push({
-          x: x0 + 950 + k * ZONE_LARGEUR + rnd() * 150,
-          w: 80,
-          h: 48,
-          t: rnd() * DELAI_FEU_ARTIFICE,
-        });
-  });
+  avions = [];
+  placerCafes(rnd, placerEnnemis(rnd));
 }
 
 function nouvellePartie() {
   construireNiveau();
   joueur = {
-    x: 80,
+    x: 100,
     y: SOL_Y - 60,
     w: 34,
     h: 60,
-    vx: 0,
     vy: 0,
-    auSol: false,
+    auSol: true,
+    maintien: 0,
     dir: 1,
     charbons: CHARBONS_INIT,
     invincible: 0,
   };
+  appui.demande = 0;
   cam = 0;
   score = 0;
   etat = "jeu";
