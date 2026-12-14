@@ -5,59 +5,53 @@ function dessinerSol() {
   rect(cam, SOL_Y, LARGEUR, 6, "#777");
 }
 
-// Tasse de café (sprite) qui flotte doucement
-function dessinerCafe(c) {
-  const y = c.y + Math.sin(temps * 3 + c.x) * 3;
-  sprite("cafe", c.x, y, 1, 0, CAFE_W / 2, CAFE_H / 2);
+// Bonus (tasse de café ou billet) qui flotte doucement
+function dessinerBonus(b) {
+  const y = b.y + Math.sin(temps * 3 + b.x) * 3,
+    [nom, w, h] = b.type === "cafe" ? ["cafe", CAFE_W, CAFE_H] : ["billet", BILLET_W, BILLET_H];
+  sprite(nom, b.x, y, 1, 0, w / 2, h / 2);
 }
 
-// Voiture (taxi ou vanette) qui roule vers le joueur (sprite nez à droite, donc retourné)
+// Véhicule (scooter, taxi, hummer, vanette, bus) qui roule vers le joueur (sprite nez à droite, donc retourné)
 function dessinerVoiture(v) {
-  const van = v.type === "van",
-    marge = van ? VAN_MARGE_BAS : TAXI_MARGE_BAS,
-    cx = xVoiture(v) + v.w / 2;
+  const cx = xVoiture(v) + v.w / 2;
   ctx.fillStyle = "rgba(0,0,0,0.25)";
   ctx.beginPath(); // ombre sous les roues
   ctx.ellipse(cx, SOL_Y, v.w * 0.45, 5, 0, 0, 7);
   ctx.fill();
-  sprite(van ? "vanette" : "taxi", cx, SOL_Y + marge, 1, 0, v.w / 2, v.h, true);
+  sprite(v.type, cx, SOL_Y + DEFS_VEHICULES[v.type].marge, 1, 0, v.w / 2, v.h, true);
 }
 
-// Blocus : pneus en feu + manifestants
+// Blocus : manifestant statique devant un conteneur et des pneus en feu (sprite plus large que la hitbox, centré dessus)
 function dessinerBlocus(b) {
-  for (let k = 0; k < 3; k++) {
-    ctx.fillStyle = "#111";
-    ctx.beginPath();
-    ctx.ellipse(b.x + 16 + k * 24, SOL_Y - 10, 14, 10, 0, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = k % 2 ? "#ff9800" : "#ff5722";
-    ctx.beginPath();
-    ctx.moveTo(b.x + 6 + k * 24, SOL_Y - 18);
-    ctx.lineTo(b.x + 16 + k * 24, SOL_Y - 52 - Math.sin(temps * 12 + k) * 8);
-    ctx.lineTo(b.x + 28 + k * 24, SOL_Y - 18);
-    ctx.fill();
-  }
-  ctx.fillStyle = "#222";
-  ctx.beginPath();
-  ctx.arc(b.x + 94, SOL_Y - 40, 7, 0, 7);
-  ctx.fill(); // manifestant
-  rect(b.x + 88, SOL_Y - 33, 12, 33, "#c0392b");
-  rect(b.x + 102, SOL_Y - 70, 3, 40, "#888");
-  rect(b.x + 105, SOL_Y - 70, 26, 16, "#fff");
+  sprite("blocus", b.x + b.w / 2, SOL_Y, 1, 0, BLOCUS_SPRITE_W / 2, BLOCUS_SPRITE_H);
 }
 
 // Avion MEA ennemi : vole droit vers la gauche (sprite nez à droite, donc retourné)
 function dessinerAvion(a) {
-  sprite(
-    "avionMEA",
-    xAvion(a),
-    a.y + AVION_VOL_H / 2,
-    AVION_VOL_W / 400,
-    0,
-    200,
-    84,
-    true,
-  );
+  sprite("avionMEA", xAvion(a), a.y + AVION_VOL_H / 2, AVION_VOL_W / 400, 0, 200, 84, true);
+}
+
+// Halo doré pulsant et étincelles autour du cheikh invincible (centré sur son corps) ; clignote à l'approche de la fin
+function dessinerEclat(reste) {
+  if (reste < 1.5 && Math.floor(reste * 8) % 2) return;
+  const pulse = 0.75 + 0.25 * Math.sin(temps * 10),
+    g = ctx.createRadialGradient(0, 20, 14, 0, 20, 66);
+  g.addColorStop(0, `rgba(255,241,118,${pulse})`);
+  g.addColorStop(0.6, `rgba(255,193,7,${0.55 * pulse})`);
+  g.addColorStop(1, "rgba(255,193,7,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 20, 66, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = "#fff8d6";
+  for (let k = 0; k < 5; k++) {
+    const a = temps * 3 + (k * 2 * Math.PI) / 5,
+      r = 36 + 8 * Math.sin(temps * 6 + k * 2);
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * r, 20 + Math.sin(a) * r * 1.2, 2.5, 0, 7);
+    ctx.fill();
+  }
 }
 
 // Cheikh : robe, visage, moustache, tarbouche et narguilé posé dessus
@@ -66,6 +60,7 @@ function dessinerJoueur() {
   if (j.invincible > 0 && Math.floor(j.invincible * 12) % 2) return;
   ctx.save();
   ctx.translate(j.x + j.w / 2, j.y - (j.auSol ? Math.abs(Math.sin(temps * 12)) * 3 : 0)); // petit rebond de course
+  if (j.invincibleCafe > 0) dessinerEclat(j.invincibleCafe);
   ctx.scale(j.dir, 1);
   rect(-15, 28, 30, 32, "#efe6d2"); // robe
   ctx.fillStyle = "#f0c8a0";

@@ -45,7 +45,7 @@ function chevauche(a, b) {
 }
 
 function perdreCharbon() {
-  if (joueur.invincible > 0) return;
+  if (joueur.invincible > 0 || joueur.invincibleCafe > 0) return;
   joueur.charbons--;
   joueur.invincible = DUREE_INVINCIBLE;
   bip(110, "sawtooth", 0.3);
@@ -58,11 +58,16 @@ function perdreCharbon() {
 function checkCollisions() {
   const j = joueur,
     hb = { x: j.x + 4, y: j.y + 4, w: j.w - 8, h: j.h - 4 }; // hitbox clémente
-  for (const c of cafes)
-    if (!c.pris && Math.abs(c.x - (j.x + j.w / 2)) < 24 && Math.abs(c.y - (j.y + j.h / 2)) < 34) {
-      c.pris = true;
-      score += POINTS_CAFE;
-      bip(880, "triangle", 0.15);
+  for (const b of bonus)
+    if (!b.pris && Math.abs(b.x - (j.x + j.w / 2)) < 24 && Math.abs(b.y - (j.y + j.h / 2)) < 34) {
+      b.pris = true;
+      if (b.type === "cafe") {
+        j.invincibleCafe = DUREE_CAFE;
+        bip(880, "triangle", 0.15);
+      } else {
+        j.charbons = Math.min(CHARBONS_INIT, j.charbons + 1);
+        bip(1175, "triangle", 0.25);
+      }
     }
   for (const v of voitures)
     if (chevauche(hb, { x: xVoiture(v), y: SOL_Y - v.h, w: v.w, h: v.h })) perdreCharbon();
@@ -84,8 +89,10 @@ function update(dt) {
   if (etat !== "jeu") return;
   gererSaut(dt);
   deplacerJoueur(dt);
+  score = Math.max(0, Math.floor((joueur.x - 100) / PX_PAR_METRE));
   checkCollisions();
   if (joueur.invincible > 0) joueur.invincible -= dt;
+  if (joueur.invincibleCafe > 0) joueur.invincibleCafe -= dt;
   cam = Math.max(0, Math.min(FIN_MONDE - LARGEUR, joueur.x - LARGEUR * 0.25));
 }
 

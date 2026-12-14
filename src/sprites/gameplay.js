@@ -1,10 +1,13 @@
-// Sprites des éléments de jeu (PNG détourés) : tasse de café, vanette, taxi.
+// Sprites des éléments de jeu (PNG détourés) : tasse de café, billet, véhicules, blocus avec manifestant.
 
 // Tasse de café libanais (PNG détouré, ratio d'origine ≈ 794x902)
 png("cafe", "assets/cafe.png", 26.67, 30);
 
-// Vanette rouge (PNG détouré, nez à droite, ratio ≈ 2:1)
-png("vanette", "assets/vanette.png", 150, 76);
+// Billet de 1 dollar (PNG détouré, ratio ≈ 1,68:1)
+png("billet", "assets/dollar.png", 54, 32);
 
-// Taxi service Mercedes (PNG détouré, nez à droite, ratio ≈ 2,6:1)
-png("taxi", "assets/taxi.png", 130, 50);
+// Scooter, taxi, hummer, vanette, bus (PNG détourés, nez à droite) : tailles définies dans DEFS_VEHICULES
+Object.entries(DEFS_VEHICULES).forEach(([nom, d]) => png(nom, `assets/${d.fichier}.png`, d.w, d.h));
+
+// Manifestant statique devant un conteneur et des pneus en feu (PNG détouré, ratio ≈ 1,55:1)
+png("blocus", "assets/manifestant.png", 120, 78);

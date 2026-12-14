@@ -11,37 +11,40 @@ const TAMPON_SAUT = 0.12; // secondes : un appui juste avant l'atterrissage est 
 const SOL_Y = 470; // hauteur du sol
 const CAFE_W = 26.67,
   CAFE_H = 30; // mêmes valeurs que dans png();
-const VAN_W = 150,
-  VAN_H = 76; // mêmes valeurs que dans png() ; sert aussi de hitbox
-const VAN_MARGE_BAS = 0; // pixels de jeu transparents sous les roues (à augmenter si la vanette flotte)
-const TAXI_W = 130,
-  TAXI_H = 50; // mêmes valeurs que dans png() ; sert aussi de hitbox
-const TAXI_MARGE_BAS = 0; // pixels de jeu transparents sous les roues (à augmenter si le taxi flotte)
-const BLOCUS_W = 130,
-  BLOCUS_H = 56; // pneus en feu + manifestant (hitbox)
-const AVION_VOL_W = 150,
-  AVION_VOL_H = 63; // avion MEA ennemi (même ratio que le PNG)
-const AVION_BAS = 120; // hauteur (au-dessus du sol) du bas de l'avion : on passe dessous en restant au sol
-const VITESSE_AVION = 220; // px/s, vers la gauche
-const VITESSE_TAXI = 150,
-  VITESSE_VAN = 110; // px/s, vers la gauche
-const CAFE_HAUT = 95; // hauteur (au-dessus du sol) du centre d'un café aérien : il faut sauter pour l'attraper
-const CAFE_BAS = 30; // idem pour un café au sol
-const ECART_CAFES = [230, 430]; // distance entre deux cafés : toujours isolés, jamais à la suite
-const ECART_OBSTACLES = [650, 950]; // distance min/max entre deux ennemis
+const BILLET_W = 54,
+  BILLET_H = 32; // idem (billet de 1 dollar)
+const BLOCUS_W = 100,
+  BLOCUS_H = 50; // hitbox du blocus (le sprite du manifestant est plus grand : flammes et fumée au-dessus)
+const BLOCUS_SPRITE_W = 120,
+  BLOCUS_SPRITE_H = 78; // mêmes valeurs que dans png() ; ratio du PNG
+const AVION_VOL_W = 280,
+  AVION_VOL_H = 118; // avion MEA ennemi (même ratio que le PNG) : le plus grand ennemi
+const AVION_HAUT = 190; // hauteur (au-dessus du sol) du centre de l'avion ET des cafés aériens : il faut sauter haut pour les atteindre
+const VITESSE_AVION = 125; // px/s, vers la gauche : au niveau du hummer
+const BONUS_HAUT = AVION_HAUT; // hauteur du centre d'un bonus (café, billet), alignée sur l'avion : il faut sauter haut
+const ECART_BONUS = [1500, 2700]; // distance entre deux bonus : rares et toujours isolés
+const CHANCE_BILLET = 0.25; // part de billets parmi les bonus, le reste étant des cafés
+const DEBUT_BONUS = 1500; // premier bonus
+const ECART_OBSTACLES = [400, 700]; // distance min/max entre deux ennemis (points de croisement avec le joueur)
 const DEBUT_OBSTACLES = 900; // premier ennemi, après un temps d'échauffement
-const MARGE_CAFE = 90; // distance min entre un café et un ennemi
-const MARGE_CAFE_AVION = 200; // idem de part et d'autre du point de croisement d'un avion
+const MARGE_BONUS = 90; // distance min entre un bonus et un ennemi
+const MARGE_BONUS_AVION = [300, 420]; // zone sans bonus avant/après le point de croisement d'un avion : il ne doit jamais survoler un bonus à l'écran
 const ZONE_LARGEUR = 1400; // largeur d'un quartier
 const CHARBONS_INIT = 3; // vies (charbons du narguilé)
 const DUREE_INVINCIBLE = 1.5; // secondes après un coup
-const POINTS_CAFE = 10;
+const PX_PAR_METRE = 20; // le score est la distance parcourue en mètres
+const DUREE_CAFE = 5; // secondes d'invincibilité (et de brillance) après un café
 const DELAI_REJOUER = 0.6; // secondes avant qu'un tap relance la partie depuis l'écran de fin
 
-// Taille (= hitbox), vitesse (vers la gauche) et marge basse de chaque véhicule
+// Véhicules roulants : sprite (assets/<fichier>.png, nez à droite), taille en px de jeu (= hitbox, ratio du PNG),
+// vitesse vers la gauche et marge basse (pixels transparents sous les roues, à augmenter si le véhicule flotte)
+// Tailles : scooter < taxi < van < bus ; vitesses : bus < van < hummer < taxi < scooter
 const DEFS_VEHICULES = {
-  taxi: { w: TAXI_W, h: TAXI_H, v: VITESSE_TAXI, marge: TAXI_MARGE_BAS },
-  van: { w: VAN_W, h: VAN_H, v: VITESSE_VAN, marge: VAN_MARGE_BAS },
+  scooter: { fichier: "scooter", w: 56, h: 57, v: 340, marge: 0 },
+  taxi: { fichier: "taxi", w: 130, h: 50, v: 160, marge: 0 },
+  hummer: { fichier: "hummer", w: 140, h: 62, v: 125, marge: 0 },
+  van: { fichier: "vanette", w: 150, h: 76, v: 100, marge: 0 },
+  bus: { fichier: "bus", w: 210, h: 92, v: 70, marge: 0 },
 };
 
 // Quartiers traversés, dans l'ordre (id = décor, ciel = dégradé)

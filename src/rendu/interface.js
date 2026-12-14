@@ -2,7 +2,7 @@
 
 function dessinerHUD() {
   rect(0, 0, LARGEUR, 44, "rgba(0,0,0,0.55)");
-  texte(`Score : ${score}`, 16, 28, 20, "#ffd54f");
+  texte(`Score : ${score} m`, 16, 28, 20, "#ffd54f");
   texte("Charbons :", 180, 28, 18, "#fff");
   for (let k = 0; k < CHARBONS_INIT; k++) {
     ctx.fillStyle = k < joueur.charbons ? "#ff5722" : "#444";
@@ -11,6 +11,10 @@ function dessinerHUD() {
     ctx.fill();
   }
   texte(nomZoneCourante(), LARGEUR / 2 + 60, 28, 18, "#fff");
+  if (joueur.invincibleCafe > 0) {
+    rect(10, 52, 190, 28, "rgba(0,0,0,0.55)");
+    texte(`Invincible : ${joueur.invincibleCafe.toFixed(1)} s`, 20, 72, 18, "#ffe082");
+  }
   // Barre de progression vers Téta
   rect(LARGEUR - 170, 18, 140, 8, "#555");
   rect(LARGEUR - 170, 18, 140 * Math.min(1, joueur.x / TETA_X), 8, "#8bc34a");
@@ -34,7 +38,7 @@ function dessinerTitre() {
     "center",
   );
   texte(
-    "Ramasse les cafés et saute par-dessus taxis, vanettes et manifestants",
+    "Saute par-dessus les véhicules et les manifestants : le score est la distance parcourue",
     LARGEUR / 2,
     350,
     18,
@@ -42,6 +46,14 @@ function dessinerTitre() {
     "center",
   );
   texte("Attention aux avions MEA : ne saute pas sous eux !", LARGEUR / 2, 378, 18, "#fff", "center");
+  texte(
+    "En haut : un café = 5 s d'invincibilité, un billet de 1 $ = un charbon en plus",
+    LARGEUR / 2,
+    406,
+    18,
+    "#ffe082",
+    "center",
+  );
   if (Math.floor(temps * 2) % 2)
     texte("Tape ou appuie sur Espace", LARGEUR / 2, 440, 26, "#ffd54f", "center");
 }

@@ -17,8 +17,8 @@ function draw() {
 
   dessinerSol();
   dessinerTeta();
-  cafes.forEach((c) => {
-    if (!c.pris) dessinerCafe(c);
+  bonus.forEach((b) => {
+    if (!b.pris) dessinerBonus(b);
   });
   blocus.forEach(dessinerBlocus);
   voitures.forEach(dessinerVoiture);

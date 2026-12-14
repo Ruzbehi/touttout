@@ -10,7 +10,7 @@ cv.height = HAUTEUR * RES;
 let etat = "titre"; // titre | jeu | perdu | gagne
 
 let joueur,
-  cafes,
+  bonus,
   voitures,
   blocus,
   avions,
