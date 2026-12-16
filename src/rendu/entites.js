@@ -22,9 +22,11 @@ function dessinerVoiture(v) {
   sprite(v.type, cx, SOL_Y + DEFS_VEHICULES[v.type].marge, 1, 0, v.w / 2, v.h, true);
 }
 
-// Blocus : manifestant statique devant un conteneur et des pneus en feu (sprite plus large que la hitbox, centré dessus)
+// Blocus : manifestant animé devant un conteneur et des pneus en feu (sprite plus large que la hitbox, centré dessus)
+// Le décalage selon la position désynchronise les blocus entre eux
 function dessinerBlocus(b) {
-  sprite("blocus", b.x + b.w / 2, SOL_Y, 1, 0, BLOCUS_SPRITE_W / 2, BLOCUS_SPRITE_H);
+  const i = (Math.floor(temps * BLOCUS_FPS + b.x) % BLOCUS_FRAMES) + 1;
+  sprite("blocus" + i, b.x + b.w / 2, SOL_Y, 1, 0, BLOCUS_SPRITE_W / 2, BLOCUS_SPRITE_H);
 }
 
 // Avion MEA ennemi : vole droit vers la gauche (sprite nez à droite, donc retourné)
