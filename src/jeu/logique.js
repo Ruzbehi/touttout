@@ -15,6 +15,7 @@ function gererSaut(dt) {
   if (appui.demande > 0 && j.auSol) {
     j.vy = -FORCE_SAUT;
     j.auSol = false;
+    j.tAir = 0;
     j.maintien = 0;
     appui.demande = 0;
     bip(520, "square", 0.1);
@@ -34,10 +35,18 @@ function deplacerJoueur(dt) {
   j.x = Math.min(FIN_MONDE - j.w, j.x + VITESSE_JOUEUR * dt);
   j.y += j.vy * dt;
   if (j.y >= sol) {
+    if (!j.auSol) {
+      j.tSol = 0;
+      j.tCourse = 0;
+    }
     j.y = sol;
     j.vy = 0;
     j.auSol = true;
   }
+  if (j.auSol) {
+    j.tSol += dt;
+    if (j.tSol >= HERO_DUREE_RECEPTION) j.tCourse += dt;
+  } else j.tAir += dt;
 }
 
 function chevauche(a, b) {

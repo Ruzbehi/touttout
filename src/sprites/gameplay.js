@@ -11,3 +11,8 @@ Object.entries(DEFS_VEHICULES).forEach(([nom, d]) => png(nom, `assets/${d.fichie
 
 // Manifestant statique devant un conteneur et des pneus en feu (PNG détouré, ratio ≈ 1,55:1)
 png("blocus", "assets/manifestant.png", 120, 78);
+
+// Héros : frames (course, saut, vol, descente) de même cadre, pieds en bas du cadre
+HERO_FRAMES.forEach((i) =>
+  png("hero" + i, `assets/hero/frame-${String(i).padStart(3, "0")}.png`, HERO_W, HERO_H),
+);

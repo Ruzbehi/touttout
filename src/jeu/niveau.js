@@ -103,11 +103,14 @@ function nouvellePartie() {
   construireNiveau();
   joueur = {
     x: 100,
-    y: SOL_Y - 60,
-    w: 34,
-    h: 60,
+    y: SOL_Y - HERO_HITBOX_H,
+    w: HERO_HITBOX_W,
+    h: HERO_HITBOX_H,
     vy: 0,
     auSol: true,
+    tCourse: 0, // temps de course depuis la dernière réception
+    tAir: 0, // temps écoulé depuis le décollage
+    tSol: HERO_DUREE_RECEPTION, // temps écoulé depuis l'atterrissage
     maintien: 0,
     dir: 1,
     charbons: CHARBONS_INIT,

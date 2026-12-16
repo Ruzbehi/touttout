@@ -34,6 +34,16 @@ const CHARBONS_INIT = 3; // vies (charbons du narguilé)
 const DUREE_INVINCIBLE = 1.5; // secondes après un coup
 const PX_PAR_METRE = 20; // le score est la distance parcourue en mètres
 const DUREE_CAFE = 5; // secondes d'invincibilité (et de brillance) après un café
+// Héros animé : frames assets/hero/frame-NNN.png (course, 18-20 impulsion, 21-23 en l'air, 24-25 descente, 26-27 réception)
+const HERO_FRAMES_COURSE = [0, 1, 2, 3, 4, 5, 6, 7];
+const HERO_FRAMES = [...HERO_FRAMES_COURSE, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
+  HERO_W = 58.2,
+  HERO_H = 104; // taille du sprite en px de jeu (ratio 202:360) ; la hitbox est plus petite : le narguilé dépasse
+const HERO_HITBOX_W = 36,
+  HERO_HITBOX_H = 72;
+const HERO_FPS_COURSE = 12; // images par seconde de la boucle de course
+const HERO_DUREE_IMPULSION = 0.12; // secondes passées sur les frames 18-20 après le décollage
+const HERO_DUREE_RECEPTION = 0.14; // secondes passées sur les frames 26-27 après l'atterrissage
 const DELAI_REJOUER = 0.6; // secondes avant qu'un tap relance la partie depuis l'écran de fin
 
 // Véhicules roulants : sprite (assets/<fichier>.png, nez à droite), taille en px de jeu (= hitbox, ratio du PNG),

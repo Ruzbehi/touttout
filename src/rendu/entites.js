@@ -54,50 +54,30 @@ function dessinerEclat(reste) {
   }
 }
 
-// Cheikh : robe, visage, moustache, tarbouche et narguilé posé dessus
+// Frame du héros selon son état : course en boucle, impulsion, vol, descente puis réception
+function frameHeros(j) {
+  if (j.auSol) {
+    if (j.tSol < HERO_DUREE_RECEPTION) return j.tSol < HERO_DUREE_RECEPTION / 2 ? 26 : 27;
+    return HERO_FRAMES_COURSE[Math.floor(j.tCourse * HERO_FPS_COURSE) % HERO_FRAMES_COURSE.length];
+  }
+  if (j.tAir < HERO_DUREE_IMPULSION && j.vy < 0)
+    return 18 + Math.min(2, Math.floor((j.tAir / HERO_DUREE_IMPULSION) * 3));
+  if (j.vy < 0) return [21, 22, 23, 22][Math.floor(j.tAir * 12) % 4];
+  return j.vy < 300 ? 24 : 25;
+}
+
+// Héros animé (sprites assets/hero), pieds posés en bas de sa hitbox
 function dessinerJoueur() {
   const j = joueur;
   if (j.invincible > 0 && Math.floor(j.invincible * 12) % 2) return;
-  ctx.save();
-  ctx.translate(j.x + j.w / 2, j.y - (j.auSol ? Math.abs(Math.sin(temps * 12)) * 3 : 0)); // petit rebond de course
-  if (j.invincibleCafe > 0) dessinerEclat(j.invincibleCafe);
-  ctx.scale(j.dir, 1);
-  rect(-15, 28, 30, 32, "#efe6d2"); // robe
-  ctx.fillStyle = "#f0c8a0";
-  ctx.beginPath();
-  ctx.arc(0, 19, 12, 0, 7);
-  ctx.fill(); // visage
-  ctx.strokeStyle = "#111";
-  ctx.lineWidth = 3;
-  ctx.beginPath(); // moustache
-  ctx.moveTo(-10, 24);
-  ctx.quadraticCurveTo(-4, 18, 0, 23);
-  ctx.quadraticCurveTo(4, 18, 10, 24);
-  ctx.stroke();
-  rect(3, 14, 3, 3, "#111"); // œil
-  ctx.fillStyle = "#b71c1c";
-  ctx.beginPath();
-  ctx.moveTo(-11, 9);
-  ctx.lineTo(-9, -4);
-  ctx.lineTo(9, -4);
-  ctx.lineTo(11, 9);
-  ctx.fill(); // tarbouche
-  rect(-3, -8, 6, 4, "#222"); // pompon
-  // narguilé sur le tarbouche : vase, tige, foyer, tuyau
-  ctx.fillStyle = "#4fc3f7";
-  ctx.beginPath();
-  ctx.ellipse(0, -16, 8, 9, 0, 0, 7);
-  ctx.fill();
-  rect(-2, -34, 4, 12, "#c9a227");
-  rect(-6, -40, 12, 7, "#8d6e63");
-  rect(-2, -44, 4, 4, "#ff5722"); // charbon
-  ctx.strokeStyle = "#c62828";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(6, -14);
-  ctx.quadraticCurveTo(24, -10, 14, 6);
-  ctx.stroke();
-  ctx.restore();
+  const cx = j.x + j.w / 2;
+  if (j.invincibleCafe > 0) {
+    ctx.save();
+    ctx.translate(cx, j.y + j.h - 70);
+    dessinerEclat(j.invincibleCafe);
+    ctx.restore();
+  }
+  sprite("hero" + frameHeros(j), cx, j.y + j.h, 1, 0, HERO_W / 2, HERO_H, j.dir < 0);
 }
 
 // Téta qui attend avec un plat de taboulé
