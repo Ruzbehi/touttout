@@ -50,13 +50,14 @@ const DELAI_REJOUER = 0.6; // secondes avant qu'un tap relance la partie depuis 
 
 // Véhicules roulants : sprite (assets/<fichier>.png, nez à droite), taille en px de jeu (= hitbox, ratio du PNG),
 // vitesse vers la gauche et marge basse (pixels transparents sous les roues, à augmenter si le véhicule flotte)
+// Un véhicule animé a `frames` et `fps` : ses images sont assets/<fichier>/frame-001..NNN.png (en boucle)
 // Tailles : scooter < taxi < van < bus ; vitesses : bus < van < hummer < taxi < scooter
 const DEFS_VEHICULES = {
   scooter: { fichier: "scooter", w: 56, h: 57, v: 340, marge: 0 },
   taxi: { fichier: "taxi", w: 130, h: 50, v: 160, marge: 0 },
   hummer: { fichier: "hummer", w: 140, h: 62, v: 125, marge: 0 },
   van: { fichier: "vanette", w: 150, h: 76, v: 100, marge: 0 },
-  bus: { fichier: "bus", w: 210, h: 92, v: 70, marge: 0 },
+  bus: { fichier: "bus", w: 210, h: 92, v: 70, marge: 0, frames: 30, fps: 12 },
 };
 
 // Quartiers traversés, dans l'ordre (id = décor, ciel = dégradé)

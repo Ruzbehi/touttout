@@ -39,9 +39,11 @@ function spriteEnMouvement(nom, x, y, ancreX, ancreY, miroir, vitesse) {
 
 // Véhicule (scooter, taxi, hummer, vanette, bus) qui roule vers le joueur (sprite nez à droite, donc retourné)
 function dessinerVoiture(v) {
-  const cx = aligner(xVoiture(v, xRendu) + v.w / 2);
+  const d = DEFS_VEHICULES[v.type],
+    cx = aligner(xVoiture(v, xRendu) + v.w / 2),
+    nom = d.frames ? v.type + ((Math.floor(temps * d.fps + v.x) % d.frames) + 1) : v.type; // v.x désynchronise les véhicules
   ombreSol(cx, v.w * 0.55);
-  spriteEnMouvement(v.type, cx, SOL_Y + DEFS_VEHICULES[v.type].marge, v.w / 2, v.h, true, VITESSE_JOUEUR + v.v);
+  spriteEnMouvement(nom, cx, SOL_Y + d.marge, v.w / 2, v.h, true, VITESSE_JOUEUR + v.v);
 }
 
 // Blocus : manifestant animé devant un conteneur et des pneus en feu (sprite plus large que la hitbox, centré dessus)
