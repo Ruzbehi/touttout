@@ -14,6 +14,9 @@ function mulberry32(a) {
 // Fonction pseudo-aléatoire sans état, pour des étincelles stables d'une image à l'autre
 const hachage = (i) => Math.abs(Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1;
 
+// Arrondit à un pixel écran (et non à un pixel de jeu) : bords nets sans à-coups de 1 px de jeu
+const aligner = (v) => Math.round(v * RES) / RES;
+
 function rect(x, y, w, h, c) {
   ctx.fillStyle = c;
   ctx.fillRect(x, y, w, h);

@@ -15,6 +15,8 @@ let joueur,
   blocus,
   avions,
   cam,
+  xRendu = 0, // position du héros interpolée entre deux pas de simulation (rendu uniquement)
+  yRendu = 0,
   score,
   finT = 0, // instant de la fin de partie (pour ignorer les taps trop rapides)
   temps = 0;

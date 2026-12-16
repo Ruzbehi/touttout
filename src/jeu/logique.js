@@ -1,12 +1,15 @@
 // Logique de jeu : saut, défilement automatique, collisions, vies, zone courante.
 
 // Position d'un ennemi qui avance vers la gauche à la vitesse v : il croise le joueur au point de rendez-vous o.x
-function xMobile(o, v) {
-  return o.x + ((o.x - joueur.x) * v) / VITESSE_JOUEUR;
+// jx : position du héros (interpolée pour le rendu, réelle pour les collisions)
+function xMobile(o, v, jx) {
+  return o.x + ((o.x - jx) * v) / VITESSE_JOUEUR;
 }
 
-const xAvion = (a) => xMobile(a, VITESSE_AVION);
-const xVoiture = (v) => xMobile(v, v.v);
+const xAvion = (a, jx = joueur.x) => xMobile(a, VITESSE_AVION, jx);
+const xVoiture = (v, jx = joueur.x) => xMobile(v, v.v, jx);
+
+const calculerCam = (x) => Math.max(0, Math.min(FIN_MONDE - LARGEUR, x - LARGEUR * 0.25));
 
 // Un seul bouton : appui bref = petit saut, appui prolongé = saut plus haut et plus long
 function gererSaut(dt) {
@@ -102,7 +105,7 @@ function update(dt) {
   checkCollisions();
   if (joueur.invincible > 0) joueur.invincible -= dt;
   if (joueur.invincibleCafe > 0) joueur.invincibleCafe -= dt;
-  cam = Math.max(0, Math.min(FIN_MONDE - LARGEUR, joueur.x - LARGEUR * 0.25));
+  cam = calculerCam(joueur.x);
 }
 
 function zoneCourante() {

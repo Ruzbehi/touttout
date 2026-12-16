@@ -9,29 +9,61 @@ function dessinerSol() {
 function dessinerBonus(b) {
   const y = b.y + Math.sin(temps * 3 + b.x) * 3,
     [nom, w, h] = b.type === "cafe" ? ["cafe", CAFE_W, CAFE_H] : ["billet", BILLET_W, BILLET_H];
-  sprite(nom, b.x, y, 1, 0, w / 2, h / 2);
+  sprite(nom, aligner(b.x), aligner(y), 1, 0, w / 2, h / 2);
+}
+
+// Ombre douce au sol : ellipse au dégradé radial (centre cx, demi-largeur rx)
+function ombreSol(cx, rx) {
+  ctx.save();
+  ctx.translate(cx, SOL_Y);
+  ctx.scale(1, 5 / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, "rgba(0,0,0,0.35)");
+  g.addColorStop(0.6, "rgba(0,0,0,0.18)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, 7);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Sprite d'ennemi mobile avec un léger sillage (flou de mouvement) : image fantôme translucide du côté d'où il vient
+// vitesse : vitesse apparente à l'écran en px/s
+function spriteEnMouvement(nom, x, y, ancreX, ancreY, miroir, vitesse) {
+  ctx.globalAlpha = 0.28;
+  sprite(nom, x + aligner(vitesse * 0.008), y, 1, 0, ancreX, ancreY, miroir);
+  ctx.globalAlpha = 1;
+  sprite(nom, x, y, 1, 0, ancreX, ancreY, miroir);
 }
 
 // Véhicule (scooter, taxi, hummer, vanette, bus) qui roule vers le joueur (sprite nez à droite, donc retourné)
 function dessinerVoiture(v) {
-  const cx = xVoiture(v) + v.w / 2;
-  ctx.fillStyle = "rgba(0,0,0,0.25)";
-  ctx.beginPath(); // ombre sous les roues
-  ctx.ellipse(cx, SOL_Y, v.w * 0.45, 5, 0, 0, 7);
-  ctx.fill();
-  sprite(v.type, cx, SOL_Y + DEFS_VEHICULES[v.type].marge, 1, 0, v.w / 2, v.h, true);
+  const cx = aligner(xVoiture(v, xRendu) + v.w / 2);
+  ombreSol(cx, v.w * 0.55);
+  spriteEnMouvement(v.type, cx, SOL_Y + DEFS_VEHICULES[v.type].marge, v.w / 2, v.h, true, VITESSE_JOUEUR + v.v);
 }
 
 // Blocus : manifestant animé devant un conteneur et des pneus en feu (sprite plus large que la hitbox, centré dessus)
 // Le décalage selon la position désynchronise les blocus entre eux
 function dessinerBlocus(b) {
-  const i = (Math.floor(temps * BLOCUS_FPS + b.x) % BLOCUS_FRAMES) + 1;
-  sprite("blocus" + i, b.x + b.w / 2, SOL_Y, 1, 0, BLOCUS_SPRITE_W / 2, BLOCUS_SPRITE_H);
+  const i = (Math.floor(temps * BLOCUS_FPS + b.x) % BLOCUS_FRAMES) + 1,
+    cx = aligner(b.x + b.w / 2);
+  ombreSol(cx, BLOCUS_W * 0.6);
+  sprite("blocus" + i, cx, SOL_Y, 1, 0, BLOCUS_SPRITE_W / 2, BLOCUS_SPRITE_H);
 }
 
 // Avion MEA ennemi : vole droit vers la gauche (sprite nez à droite, donc retourné)
 function dessinerAvion(a) {
-  sprite("avionMEA", xAvion(a), a.y + AVION_VOL_H / 2, AVION_VOL_W / 400, 0, 200, 84, true);
+  spriteEnMouvement(
+    "avionMEA",
+    aligner(xAvion(a, xRendu)),
+    aligner(a.y + AVION_VOL_H / 2),
+    200,
+    84,
+    true,
+    VITESSE_JOUEUR + VITESSE_AVION,
+  );
 }
 
 // Halo doré pulsant et étincelles autour du cheikh invincible (centré sur son corps) ; clignote à l'approche de la fin
@@ -72,14 +104,15 @@ function frameHeros(j) {
 function dessinerJoueur() {
   const j = joueur;
   if (j.invincible > 0 && Math.floor(j.invincible * 12) % 2) return;
-  const cx = j.x + j.w / 2;
+  const cx = aligner(xRendu + j.w / 2),
+    pieds = aligner(yRendu + j.h);
   if (j.invincibleCafe > 0) {
     ctx.save();
-    ctx.translate(cx, j.y + j.h - 70);
+    ctx.translate(cx, pieds - 70);
     dessinerEclat(j.invincibleCafe);
     ctx.restore();
   }
-  sprite("hero" + frameHeros(j), cx, j.y + j.h, 1, 0, HERO_W / 2, HERO_H, j.dir < 0);
+  sprite("hero" + frameHeros(j), cx, pieds, 1, 0, HERO_W / 2, HERO_H, j.dir < 0);
 }
 
 // Téta qui attend avec un plat de taboulé
