@@ -108,6 +108,10 @@ function dessinerPassant(p, o) {
       bx = 8;
       by = -66;
     }
+    if (p.glace && k === 1) {
+      bx = 9;
+      by = -37;
+    }
     if (p.plateau && k === 1) {
       bx = 9;
       by = -50;
@@ -120,6 +124,22 @@ function dessinerPassant(p, o) {
     ctx.beginPath();
     ctx.arc(bx, by + 1, 2.2, 0, 7);
     ctx.fill();
+  }
+  if (p.glace) {
+    // cornet à emporter : gaufrette et une ou deux boules
+    const boules = [].concat(p.glace);
+    ctx.fillStyle = "#d9a35a";
+    ctx.beginPath();
+    ctx.moveTo(6.6, -38);
+    ctx.lineTo(11.4, -38);
+    ctx.lineTo(9, -30);
+    ctx.fill();
+    boules.forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(9, -41 - i * 5, 3.6, 0, 7);
+      ctx.fill();
+    });
   }
   if (p.telephone) {
     // téléphone brandi : l'écran éclaire la main

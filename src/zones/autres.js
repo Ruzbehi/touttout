@@ -1,4 +1,4 @@
-// Décors provisoires des quartiers pas encore détaillés (Gemmayzé → ABC, Chez Téta).
+// Décors provisoires des quartiers pas encore détaillés (Mar Mikhaël, Gemmayzé, Chez Téta).
 
 // Bâtiment générique avec fenêtres et enseigne
 function immeuble(x, w, h, couleur, enseigne) {
@@ -43,21 +43,6 @@ DECORS.marmkhael = (x0) => {
   rect(f(615), SOL_Y - 340, 10, 40, "#fff");
   rect(f(605), SOL_Y - 325, 30, 10, "#fff");
   texte("BAR", f(210), SOL_Y - 215, 20, "#00e5ff", "center");
-};
-
-DECORS.sassine = (x0) => {
-  const f = (dx) => x0 + dx;
-  immeuble(f(100), 280, 260, "#e6b0aa", null);
-  immeuble(f(1000), 280, 240, "#f5b7b1", null);
-  rect(f(620), SOL_Y - 50, 140, 50, "#85c1e9");
-  texte("Place Sassine", f(690), SOL_Y - 70, 18, "#333", "center");
-};
-
-DECORS.abc = (x0) => {
-  const f = (dx) => x0 + dx;
-  rect(f(250), SOL_Y - 220, 700, 220, "#7d3c98");
-  rect(f(280), SOL_Y - 170, 640, 110, "#d2b4de");
-  texte("ABC ACHRAFIEH", f(600), SOL_Y - 190, 30, "#fff", "center");
 };
 
 DECORS.teta = (x0) => {

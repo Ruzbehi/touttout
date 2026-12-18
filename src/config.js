@@ -135,10 +135,21 @@ const ZONES = [
       { nom: "Rue Monot", fin: 9400 },
     ],
   },
-  { id: "gemmayze", nom: "Gemmayzé : manoushé & falafel", ciel: ["#e67e22", "#fad7a0"] },
+  {
+    id: "achrafieh",
+    nom: "Achrafieh : Sassine, ABC & Hanna Mitri",
+    ciel: ["#5aa6e6", "#e8f2f8"],
+    largeur: 7400,
+    sections: [
+      { nom: "Place Sassine", fin: 1900 },
+      { nom: "ABC Achrafieh", fin: 3300 },
+      { nom: "Château Musar", fin: 4400 },
+      { nom: "Maison Frida", fin: 5500 },
+      { nom: "Glacier Hanna Mitri", fin: 7400 },
+    ],
+  },
   { id: "marmkhael", nom: "Mar Mikhaël : bars & églises", ciel: ["#1a1a40", "#5b2c6f"] },
-  { id: "sassine", nom: "Place Sassine", ciel: ["#f1948a", "#fdedec"] },
-  { id: "abc", nom: "ABC Achrafieh", ciel: ["#af7ac5", "#ebdef0"] },
+  { id: "gemmayze", nom: "Gemmayzé : manoushé & falafel", ciel: ["#e67e22", "#fad7a0"] },
   { id: "teta", nom: "Chez Téta", ciel: ["#f9e79f", "#fef9e7"] },
 ];
 
