@@ -100,6 +100,18 @@ function dessinerPassant(p, o) {
       bx = k === 1 ? 6 : 1;
       by = k === 1 ? -50 : -28; // une main à la cigarette
     }
+    if (p.applaudit) {
+      bx = 3 + Math.abs(Math.sin(temps * 7 + p.phase * 9)) * 6; // les mains se rejoignent devant la poitrine
+      by = -45;
+    }
+    if (p.telephone && k === 1) {
+      bx = 8;
+      by = -66;
+    }
+    if (p.plateau && k === 1) {
+      bx = 9;
+      by = -50;
+    }
     ctx.beginPath();
     ctx.moveTo(0, -44);
     ctx.lineTo(bx, by);
@@ -108,6 +120,30 @@ function dessinerPassant(p, o) {
     ctx.beginPath();
     ctx.arc(bx, by + 1, 2.2, 0, 7);
     ctx.fill();
+  }
+  if (p.telephone) {
+    // téléphone brandi : l'écran éclaire la main
+    rect(6.5, -73, 4.6, 8, "#1b1b1f");
+    rect(7.2, -72, 3.2, 6, "#bfe9ff");
+  }
+  if (p.plateau) {
+    // plateau tenu à bout de bras, verres dessus
+    rect(1, -52.6, 17, 1.8, "#c9ccd0");
+    rect(5, -58, 3, 5.4, "rgba(255,255,255,0.85)");
+    rect(11, -56, 3, 3.4, "#e8a33d");
+  }
+  if (p.courses) {
+    // sacs de shopping en papier glacé, suspendus à la main
+    p.courses.forEach((c, i) => {
+      const x = 4 + i * 7 + sw * (i ? -2 : 2);
+      ctx.strokeStyle = "#222";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(x + 4.5, -22, 3, Math.PI, 2 * Math.PI);
+      ctx.stroke();
+      rect(x, -22, 9, 12, c);
+      rect(x, -22, 9, 1.8, "rgba(255,255,255,0.45)");
+    });
   }
   if (chariot) {
     // grand chariot à bagages chargé de valises colorées

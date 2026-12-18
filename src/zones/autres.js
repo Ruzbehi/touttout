@@ -1,4 +1,4 @@
-// Décors provisoires des quartiers pas encore détaillés (Downtown → ABC, Chez Téta).
+// Décors provisoires des quartiers pas encore détaillés (mosquée Mohammad el Amine → ABC, Chez Téta).
 
 // Bâtiment générique avec fenêtres et enseigne
 function immeuble(x, w, h, couleur, enseigne) {
@@ -13,25 +13,6 @@ function drapeau(x, c1, c2) {
   rect(x + 4, SOL_Y - 190, 46, 30, c1);
   rect(x + 4, SOL_Y - 175, 46, 6, c2);
 }
-
-// Cinéma détruit (le Dome / l'Égyptien)
-DECORS.cinema = (x0) => {
-  const f = (dx) => x0 + dx;
-  ctx.fillStyle = "#8d8d8d";
-  ctx.beginPath();
-  ctx.ellipse(f(700), SOL_Y, 260, 230, 0, Math.PI, 0);
-  ctx.fill();
-  ctx.fillStyle = "#d5dbdb";
-  ctx.beginPath();
-  ctx.moveTo(f(560), SOL_Y - 190);
-  ctx.lineTo(f(640), SOL_Y - 80);
-  ctx.lineTo(f(600), SOL_Y - 40);
-  ctx.lineTo(f(700), SOL_Y - 140);
-  ctx.lineTo(f(760), SOL_Y - 60);
-  ctx.lineTo(f(780), SOL_Y - 200);
-  ctx.fill();
-  texte("CINÉMA", f(700), SOL_Y - 10, 18, "#333", "center");
-};
 
 DECORS.mosquee = (x0) => {
   const f = (dx) => x0 + dx;
@@ -60,19 +41,6 @@ DECORS.martyrs = (x0) => {
   ctx.arc(f(700), SOL_Y - 255, 16, 0, 7);
   ctx.fill();
   texte("Place des Martyrs", f(700), SOL_Y - 270 - 20, 16, "#333", "center");
-};
-
-DECORS.souk = (x0) => {
-  const f = (dx) => x0 + dx;
-  for (let k = 0; k < 6; k++) {
-    const bx = f(100 + k * 220);
-    rect(bx, SOL_Y - 130, 180, 130, "#e0b872");
-    ctx.fillStyle = "#8d5524";
-    ctx.beginPath();
-    ctx.arc(bx + 90, SOL_Y - 70, 50, Math.PI, 0);
-    ctx.fill();
-    rect(bx + 20, SOL_Y - 160, 140, 30, ["#c0392b", "#27ae60", "#f39c12"][k % 3]);
-  }
 };
 
 DECORS.monot = (x0) => {

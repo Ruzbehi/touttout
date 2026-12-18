@@ -256,14 +256,16 @@ function dessinerTerrasse(p, o) {
   ctx.save();
   ctx.translate(x, y);
   rect(-1.5, -104, 3, 74, "#8d949a");
-  for (let i = 0; i < 6; i++) {
-    ctx.fillStyle = i % 2 ? "#fff" : p.c1;
-    ctx.beginPath();
-    ctx.moveTo(0, -112);
-    ctx.lineTo(-60 + i * 20, -88);
-    ctx.quadraticCurveTo(-50 + i * 20, -82, -40 + i * 20, -88);
-    ctx.fill();
-  }
+  if (p.parasol) sprite(p.parasol, -86, -130, 0.75);
+  else
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 ? "#fff" : p.c1;
+      ctx.beginPath();
+      ctx.moveTo(0, -112);
+      ctx.lineTo(-60 + i * 20, -88);
+      ctx.quadraticCurveTo(-50 + i * 20, -82, -40 + i * 20, -88);
+      ctx.fill();
+    }
   rect(-2, -34, 4, 34, "#6c7378");
   ctx.fillStyle = "#f4f4f0";
   ctx.beginPath();
@@ -271,8 +273,8 @@ function dessinerTerrasse(p, o) {
   ctx.fill();
   rect(-12, -30, 24, 2, "#bdbdb5");
   [[-36, 1, p.haut1], [36, -1, p.haut2]].forEach(([cx, d, c], k) => {
-    rect(cx - d * 9, -42, 4, 20, "#5d4037"); // dossier de chaise
-    rect(cx - 8, -24, 16, 3, "#5d4037");
+    rect(cx - d * 9, -42, 4, 20, p.chaise || "#5d4037"); // dossier de chaise
+    rect(cx - 8, -24, 16, 3, p.chaise || "#5d4037");
     ctx.fillStyle = c;
     ctx.beginPath();
     ctx.roundRect(cx - 6, -50, 12, 26, 3);
@@ -295,25 +297,27 @@ function dessinerTerrasse(p, o) {
   rect(-12, -38, 7, 6, "#e8e0cc"); // plats sur la table
   rect(5, -38, 7, 6, "#c0392b");
   // narguilé : socle de verre, tige, foyer, tuyau jusqu'au convive de droite
-  ctx.fillStyle = "rgba(60,170,210,0.85)";
-  ctx.beginPath();
-  ctx.ellipse(58, -12, 8, 11, 0, 0, 7);
-  ctx.fill();
-  rect(56, -40, 4, 18, "#c9a227");
-  rect(52, -48, 12, 8, "#8d6e63");
-  rect(56, -52, 4, 4, "#ff5722");
-  ctx.strokeStyle = "#a02525";
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(60, -22);
-  ctx.quadraticCurveTo(52, 0, 40, -30);
-  ctx.stroke();
-  for (let i = 0; i < 6; i++) {
-    const u = (t * 0.4 + i / 6) % 1;
-    ctx.fillStyle = `rgba(235,235,235,${0.5 * (1 - u)})`;
+  if (!p.sansNarguile) {
+    ctx.fillStyle = "rgba(60,170,210,0.85)";
     ctx.beginPath();
-    ctx.arc(58 + Math.sin(u * 6 + i) * 5, -56 - u * 52, 2.5 + u * 6, 0, 7);
+    ctx.ellipse(58, -12, 8, 11, 0, 0, 7);
     ctx.fill();
+    rect(56, -40, 4, 18, "#c9a227");
+    rect(52, -48, 12, 8, "#8d6e63");
+    rect(56, -52, 4, 4, "#ff5722");
+    ctx.strokeStyle = "#a02525";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(60, -22);
+    ctx.quadraticCurveTo(52, 0, 40, -30);
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const u = (t * 0.4 + i / 6) % 1;
+      ctx.fillStyle = `rgba(235,235,235,${0.5 * (1 - u)})`;
+      ctx.beginPath();
+      ctx.arc(58 + Math.sin(u * 6 + i) * 5, -56 - u * 52, 2.5 + u * 6, 0, 7);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
