@@ -1,4 +1,4 @@
-// Décors provisoires des quartiers pas encore détaillés (rue Monot → ABC, Chez Téta).
+// Décors provisoires des quartiers pas encore détaillés (Gemmayzé → ABC, Chez Téta).
 
 // Bâtiment générique avec fenêtres et enseigne
 function immeuble(x, w, h, couleur, enseigne) {
@@ -13,15 +13,6 @@ function drapeau(x, c1, c2) {
   rect(x + 4, SOL_Y - 190, 46, 30, c1);
   rect(x + 4, SOL_Y - 175, 46, 6, c2);
 }
-
-DECORS.monot = (x0) => {
-  const f = (dx) => x0 + dx;
-  immeuble(f(150), 240, 230, "#4a235a", "BAR");
-  immeuble(f(480), 330, 200, "#6c3483", null);
-  rect(f(500), SOL_Y - 120, 290, 50, "#111");
-  texte("FALAMENKÉ", f(645), SOL_Y - 85, 28, "#ff4081", "center");
-  immeuble(f(900), 260, 250, "#512e5f", "PUB");
-};
 
 DECORS.gemmayze = (x0) => {
   const f = (dx) => x0 + dx;

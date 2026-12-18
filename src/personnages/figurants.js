@@ -281,5 +281,9 @@ function dessinerPassant(p, o) {
     ctx.restore();
   }
   rect(3, -54, 1.6, 1.6, "#222"); // œil
+  if (p.lunettes) {
+    rect(1.4, -55.4, 6.4, 2.8, "#101114"); // grandes lunettes de soleil
+    rect(-0.4, -54.6, 2, 0.9, "#101114");
+  }
   ctx.restore();
 }
