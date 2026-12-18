@@ -1,4 +1,4 @@
-// Décors provisoires des quartiers pas encore détaillés (mosquée Mohammad el Amine → ABC, Chez Téta).
+// Décors provisoires des quartiers pas encore détaillés (rue Monot → ABC, Chez Téta).
 
 // Bâtiment générique avec fenêtres et enseigne
 function immeuble(x, w, h, couleur, enseigne) {
@@ -13,35 +13,6 @@ function drapeau(x, c1, c2) {
   rect(x + 4, SOL_Y - 190, 46, 30, c1);
   rect(x + 4, SOL_Y - 175, 46, 6, c2);
 }
-
-DECORS.mosquee = (x0) => {
-  const f = (dx) => x0 + dx;
-  rect(f(500), SOL_Y - 140, 400, 140, "#ecd9a8");
-  ctx.fillStyle = "#2e86c1";
-  ctx.beginPath();
-  ctx.ellipse(f(700), SOL_Y - 140, 120, 100, 0, Math.PI, 0);
-  ctx.fill();
-  [440, 940].forEach((m) => {
-    rect(f(m), SOL_Y - 300, 24, 300, "#f5e6c0");
-    ctx.fillStyle = "#2e86c1";
-    ctx.beginPath();
-    ctx.moveTo(f(m - 4), SOL_Y - 300);
-    ctx.lineTo(f(m + 12), SOL_Y - 350);
-    ctx.lineTo(f(m + 28), SOL_Y - 300);
-    ctx.fill();
-  });
-};
-
-DECORS.martyrs = (x0) => {
-  const f = (dx) => x0 + dx;
-  rect(f(640), SOL_Y - 90, 120, 90, "#795548");
-  rect(f(670), SOL_Y - 240, 60, 150, "#8d6e63");
-  ctx.fillStyle = "#6d4c41";
-  ctx.beginPath();
-  ctx.arc(f(700), SOL_Y - 255, 16, 0, 7);
-  ctx.fill();
-  texte("Place des Martyrs", f(700), SOL_Y - 270 - 20, 16, "#333", "center");
-};
 
 DECORS.monot = (x0) => {
   const f = (dx) => x0 + dx;
