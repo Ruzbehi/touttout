@@ -28,22 +28,13 @@ function ombreSol(cx, rx) {
   ctx.restore();
 }
 
-// Sprite d'ennemi mobile avec un léger sillage (flou de mouvement) : image fantôme translucide du côté d'où il vient
-// vitesse : vitesse apparente à l'écran en px/s
-function spriteEnMouvement(nom, x, y, ancreX, ancreY, miroir, vitesse) {
-  ctx.globalAlpha = 0.28;
-  sprite(nom, x + aligner(vitesse * 0.008), y, 1, 0, ancreX, ancreY, miroir);
-  ctx.globalAlpha = 1;
-  sprite(nom, x, y, 1, 0, ancreX, ancreY, miroir);
-}
-
 // Véhicule (scooter, taxi, hummer, vanette, bus) qui roule vers le joueur (sprite nez à droite, donc retourné)
 function dessinerVoiture(v) {
   const d = DEFS_VEHICULES[v.type],
     cx = aligner(xVoiture(v, xRendu) + v.w / 2),
     nom = d.frames ? v.type + ((Math.floor(temps * d.fps + v.x) % d.frames) + 1) : v.type; // v.x désynchronise les véhicules
   ombreSol(cx, v.w * 0.55);
-  spriteEnMouvement(nom, cx, SOL_Y + d.marge, v.w / 2, v.h, true, VITESSE_JOUEUR + v.v);
+  sprite(nom, cx, SOL_Y + d.marge, 1, 0, v.w / 2, v.h, true);
 }
 
 // Blocus : manifestant animé devant un conteneur et des pneus en feu (sprite plus large que la hitbox, centré dessus)
@@ -57,15 +48,7 @@ function dessinerBlocus(b) {
 
 // Avion MEA ennemi : vole droit vers la gauche (sprite nez à droite, donc retourné)
 function dessinerAvion(a) {
-  spriteEnMouvement(
-    "avionMEA",
-    aligner(xAvion(a, xRendu)),
-    aligner(a.y + AVION_VOL_H / 2),
-    200,
-    84,
-    true,
-    VITESSE_JOUEUR + VITESSE_AVION,
-  );
+  sprite("avionMEA", aligner(xAvion(a, xRendu)), aligner(a.y + AVION_VOL_H / 2), 1, 0, 200, 84, true);
 }
 
 // Halo doré pulsant et étincelles autour du cheikh invincible (centré sur son corps) ; clignote à l'approche de la fin
