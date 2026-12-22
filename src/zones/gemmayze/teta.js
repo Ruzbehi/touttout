@@ -1,10 +1,10 @@
 // Dernier quartier : Chez Téta (réglé pour L = 2200) : l'immeuble Hochar et son homme au parapluie, puis l'immeuble de Téta,
-// qui attend à sa fenêtre du premier étage. TETA_X (config.js) marque l'arrivée : la fenêtre est alors au milieu de l'écran.
+// qui sort à son balcon du premier étage, entre les toiles. TETA_X (config.js) marque l'arrivée : l'immeuble est alors au milieu de l'écran.
 
-const FENETRE_TETA_X = TETA_X + 230; // abscisse de la fenêtre de Téta (plan 1.0)
+const FENETRE_TETA_X = TETA_X + 345; // axe de la baie de Téta (plan 1.0)
 
 const RANGEE_TT = [
-  ["#", 225], ["gmHochar", 1], ["#", 40], ["achB5", 0.9], ["#", 20], ["gmPierre", 0.9], ["#", 30], ["achB1", 0.95], ["#", 20], ["achB3", 0.9], ["#", 20], ["achB2", 0.9],
+  ["#", 146], ["gmHochar", 1], ["#", 30], ["achB5", 0.9], ["#", 20], ["gmPierre", 0.9], ["#", 30], ["achB1", 0.95], ["#", 20], ["achB3", 0.9], ["#", 20], ["achB2", 0.9], ["#", 20], ["achB4", 0.9],
 ];
 const FACADES_TT = [];
 (() => {
@@ -49,77 +49,127 @@ function dessinerChezTeta(x0, L) {
   poser("renault5", x0 + 660, SOL_Y - 17, 0.76);
   VOISINS_TT.forEach((p) => dessinerPassant(p, x0));
   dessinerHommeParapluie(x0 + 470, SOL_Y - 18);
-  dessinerCables(x0, 80, 1200);
+  dessinerCables(x0, 80, 1200, 640);
   ctx.restore();
 }
 
 DECORS.teta = dessinerChezTeta;
 
-// Téta à sa fenêtre du premier étage : chignon blanc, lunettes, tablier à fleurs, le taboulé sur le rebord, elle fait signe
+// Les deux grandes toiles beiges de la baie, sous leur lambrequin : ouverture = 0 (fermées) à 1 (écartées), elles ondulent à peine
+function dessinerToiles(ouverture) {
+  const bord = 40 * ouverture,
+    vent = Math.sin(temps * 1.7) * 1.5 * ouverture;
+  [
+    [-1, "#cbc0a8"],
+    [1, "#d6ccb5"],
+  ].forEach(([d, couleur]) => {
+    ctx.fillStyle = couleur;
+    ctx.strokeStyle = "#8f826a";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(d * 66, -69);
+    ctx.lineTo(d * bord, -69);
+    ctx.quadraticCurveTo(d * (bord + 5) + vent, -32, d * bord + vent, 8);
+    ctx.lineTo(d * 68 + vent, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#aa9d82"; // plis
+    ctx.lineWidth = 1.6;
+    [0.35, 0.7].forEach((u) => {
+      const px = d * (bord + (66 - bord) * u);
+      ctx.beginPath();
+      ctx.moveTo(px, -64);
+      ctx.quadraticCurveTo(px + d * 4, -30, px + vent, 6);
+      ctx.stroke();
+    });
+  });
+}
+
+// Téta sort sur son balcon du premier étage, entre les toiles qui s'écartent à l'approche du héros :
+// petite, brune aux yeux marrons, tout de noir vêtue, son chapelet à la main, elle fait signe ; le taboulé attend sur la rambarde
 function dessinerTeta() {
   const x = FENETRE_TETA_X,
-    y = SOL_Y - 34 - (ASSETS.gmBeitTeta.h - TETA_FENETRE.y); // rebord de la fenêtre
+    y = SOL_Y - 34 - (ASSETS.gmBeitTeta.h - TETA_FENETRE.y), // sol du balcon
+    r = TETA_FENETRE.rambarde,
+    ouverture = Math.max(0, Math.min(1, (xRendu - (TETA_X - 260)) / 170));
   if (x + 200 < cam || x - 200 > cam + LARGEUR) return;
-  const salut = Math.sin(temps * 6) * 6;
+  const salut = Math.sin(temps * 6) * 4,
+    peau = "#e3b08a",
+    noir = "#141316",
+    cheveux = "#33201a";
+  const trait = (points, c, l) => {
+    ctx.strokeStyle = c;
+    ctx.lineWidth = l;
+    ctx.beginPath();
+    points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.stroke();
+  };
+  const ovale = (c, cx, cy, rx, ry, de = 0, a = 7) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, de, a);
+    ctx.fill();
+  };
   ctx.save();
   ctx.translate(x, y);
   ctx.lineCap = "round";
-  ctx.fillStyle = "#6a3a8a"; // buste
+  ctx.lineJoin = "round";
+  ctx.fillStyle = noir; // robe noire
   ctx.beginPath();
-  ctx.roundRect(-17, -34, 34, 34, [14, 14, 0, 0]);
+  ctx.moveTo(-14, 0);
+  ctx.lineTo(-10, -30);
+  ctx.quadraticCurveTo(0, -40, 10, -30);
+  ctx.lineTo(14, 0);
   ctx.fill();
-  ctx.fillStyle = "#f4efe2"; // tablier à fleurs
-  ctx.beginPath();
-  ctx.moveTo(-9, -26);
-  ctx.lineTo(9, -26);
-  ctx.lineTo(12, 0);
-  ctx.lineTo(-12, 0);
-  ctx.fill();
-  [[-5, -18], [4, -11], [-2, -5], [7, -21]].forEach(([dx, dy]) => mains("#d8485a", dx, dy, 2));
-  ctx.strokeStyle = "#6a3a8a";
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.moveTo(13, -27); // bras qui fait signe
-  ctx.lineTo(27, -22);
-  ctx.lineTo(31 + salut, -45);
-  ctx.moveTo(-13, -27); // bras qui tient le plat
-  ctx.lineTo(-24, -12);
-  ctx.lineTo(-30, -8);
-  ctx.stroke();
-  mains("#f0c8a0", 31 + salut, -48, 5);
-  mains("#f0c8a0", -31, -8, 4);
-  mains("#f0c8a0", 0, -44, 12); // visage
-  ctx.fillStyle = "#e8e4e0"; // cheveux blancs et chignon
-  ctx.beginPath();
-  ctx.arc(0, -47, 12.6, Math.PI * 0.95, Math.PI * 2.05);
-  ctx.fill();
-  mains("#e8e4e0", 0, -60, 7);
-  ctx.strokeStyle = "#4a3a2a"; // lunettes
-  ctx.lineWidth = 1.4;
-  [-5, 5].forEach((dx) => {
-    ctx.beginPath();
-    ctx.arc(dx, -44, 4, 0, 7);
-    ctx.stroke();
-    rect(dx - 0.9, -45, 1.8, 1.8, "#222");
+  trait([[-4, -34], [0, -30], [4, -34]], "#3a3840", 1.2); // encolure
+  trait([[9, -30], [18, -27], [21 + salut, -43]], noir, 6); // bras qui fait signe
+  ovale(peau, 21 + salut, -47, 3.6, 4.2);
+  rect(-2.6, -40, 5.2, 6, peau); // cou
+  ovale(cheveux, 0, -60.5, 6, 5); // chignon
+  ovale(peau, 0, -48, 9, 10);
+  ovale(cheveux, 0, -50, 10, 9.5, Math.PI, 2 * Math.PI); // chevelure brune, raie au milieu
+  ovale(cheveux, -8.4, -49, 2.4, 6);
+  ovale(cheveux, 8.4, -49, 2.4, 6);
+  trait([[0, -59], [0, -55]], "#6a4a3c", 0.8);
+  [-3.7, 3.7].forEach((dx) => {
+    ovale("#fff", dx, -48, 2.7, 2.1); // yeux marrons
+    ovale("#7a4118", dx, -47.9, 1.8, 1.9);
+    ovale("#1c0c04", dx, -47.9, 0.8, 0.9);
+    ovale("#fff", dx + 0.6, -48.6, 0.5, 0.5);
+    trait([[dx - 2.6, -51.4], [dx, -52.2], [dx + 2.6, -51.4]], cheveux, 1.1);
+    mains("#e8c870", dx * 2.45, -44, 1.2); // petites boucles d'oreilles
   });
-  rect(-1.2, -45, 2.4, 1.2, "#4a3a2a");
-  ctx.strokeStyle = "#b8303a"; // grand sourire
-  ctx.lineWidth = 2;
+  trait([[0, -47], [-0.9, -44.6], [0.6, -44.4]], "#b97f5c", 0.9);
+  ctx.strokeStyle = "#a8404a"; // sourire
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.arc(0, -40, 5, 0.2, Math.PI - 0.2);
+  ctx.arc(0, -43.4, 3.2, 0.25, Math.PI - 0.25);
   ctx.stroke();
-  mains("rgba(230,110,110,0.45)", -8, -39, 3);
-  mains("rgba(230,110,110,0.45)", 8, -39, 3);
-  // plat de taboulé posé sur le rebord
-  ctx.fillStyle = "#f8f8f4";
-  ctx.beginPath();
-  ctx.ellipse(-36, -2, 27, 7, 0, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = "#3a8a34";
-  ctx.beginPath();
-  ctx.ellipse(-36, -5, 21, 8, 0, Math.PI, 2 * Math.PI);
-  ctx.fill();
-  for (let k = 0; k < 9; k++) rect(-53 + k * 4.2, -9 - (k % 3) * 1.4 + (k === 0 || k === 8 ? 4 : 0), 3, 3, k % 3 === 1 ? "#f4e8b0" : "#e0342c");
+  mains("rgba(220,100,100,0.35)", -5.6, -43.5, 2);
+  mains("rgba(220,100,100,0.35)", 5.6, -43.5, 2);
+
+  // garde-corps en fer forgé, devant elle
+  for (let i = -66; i <= 66; i += 6) trait([[i, -r], [i, 0]], "#2e2c2a", 1.3);
+  rect(-67, -r, 134, 2.6, "#2e2c2a");
+
+  // main posée sur la rambarde, chapelet qui pend : grains d'ivoire et petite croix
+  trait([[-9, -30], [-19, -27], [-17, -r - 2]], noir, 6);
+  ovale(peau, -16.5, -r - 1, 3.8, 3.2);
+  const balance = Math.sin(temps * 2) * 1.2;
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * 2 * Math.PI;
+    mains("#f0dcae", -16 + Math.sin(a) * 5 + balance * (1 - Math.cos(a)) * 0.5, -r + 8.5 - Math.cos(a) * 9, 1.4);
+  }
+  [-r + 20, -r + 23].forEach((py) => mains("#f0dcae", -16 + balance, py, 1.4));
+  rect(-17.1 + balance, -r + 25, 2.2, 8, "#d8b04a");
+  rect(-19 + balance, -r + 27, 6, 2, "#d8b04a");
+
+  // plat de taboulé posé sur la rambarde
+  ovale("#f8f8f4", 25, -r - 2, 15, 4.5);
+  ovale("#3a8a34", 25, -r - 4, 12, 6, Math.PI, 2 * Math.PI);
+  for (let k = 0; k < 6; k++) rect(15 + k * 3.6, -r - 7 - (k % 3) * 1.1 + (k === 0 || k === 5 ? 2 : 0), 2.4, 2.4, k % 3 === 1 ? "#f4e8b0" : "#e0342c");
+  dessinerToiles(ouverture);
   ctx.restore();
-  peindreBulle({ lignes: ["Bla3é ltaboulé 7ayaté !"], x, y: y - 72, taille: 18 });
+  if (ouverture === 1) peindreBulle({ lignes: ["Bla3é ltaboulé 7ayaté !"], x, y: y - 70, taille: 18 });
 }
