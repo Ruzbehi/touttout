@@ -92,12 +92,29 @@ function checkCollisions() {
     etat = "gagne";
     finT = temps;
     score += joueur.charbons * 50;
+    joueur.invincible = joueur.invincibleCafe = 0; // plus de clignotement ni de halo sur l'écran d'arrivée
     bip(660, "triangle", 0.6);
+  }
+}
+
+// Arrivé chez Téta en plein saut : le héros finit de retomber
+function atterrir(dt) {
+  const j = joueur,
+    sol = SOL_Y - j.h;
+  if (j.auSol) return void (j.tSol += dt);
+  j.vy += GRAVITE * dt;
+  j.y = Math.min(sol, j.y + j.vy * dt);
+  if (j.y === sol) {
+    j.vy = 0;
+    j.auSol = true;
+    j.tSol = 0;
+    j.tCourse = 0;
   }
 }
 
 function update(dt) {
   temps += dt;
+  if (etat === "gagne") return atterrir(dt);
   if (etat !== "jeu") return;
   gererSaut(dt);
   deplacerJoueur(dt);

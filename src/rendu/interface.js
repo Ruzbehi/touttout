@@ -59,16 +59,18 @@ function dessinerTitre() {
 }
 
 function dessinerFin() {
+  const rejouer = "Tape ou appuie sur Espace pour rejouer";
+  if (etat === "gagne") {
+    // bandeaux en haut et en bas seulement : Téta reste visible à sa fenêtre
+    rect(0, 44, LARGEUR, 88, "rgba(0,0,0,0.65)");
+    texte("Sahtein ! Téta est fière de toi", LARGEUR / 2, 84, 34, "#8bc34a", "center");
+    texte(`Score final : ${score}`, LARGEUR / 2, 118, 22, "#ffd54f", "center");
+    rect(0, HAUTEUR - 46, LARGEUR, 46, "rgba(0,0,0,0.65)");
+    texte(rejouer, LARGEUR / 2, HAUTEUR - 17, 20, "#fff", "center");
+    return;
+  }
   rect(0, 0, LARGEUR, HAUTEUR, "rgba(0,0,0,0.65)");
-  const gagne = etat === "gagne";
-  texte(
-    gagne ? "Sahtein ! Téta est fière de toi" : "Plus de charbons… le narguilé est éteint",
-    LARGEUR / 2,
-    220,
-    38,
-    gagne ? "#8bc34a" : "#ff7043",
-    "center",
-  );
+  texte("Plus de charbons… le narguilé est éteint", LARGEUR / 2, 220, 38, "#ff7043", "center");
   texte(`Score final : ${score}`, LARGEUR / 2, 275, 26, "#ffd54f", "center");
-  texte("Tape ou appuie sur Espace pour rejouer", LARGEUR / 2, 340, 20, "#fff", "center");
+  texte(rejouer, LARGEUR / 2, 340, 20, "#fff", "center");
 }

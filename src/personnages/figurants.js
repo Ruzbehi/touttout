@@ -69,14 +69,20 @@ function dessinerPassant(p, o) {
   if (sportif) rect(-6.5, -30, 13, 8, p.bas); // short
   // buste, robe ou long manteau
   if (robe) {
+    const long = p.type === 3 || p.longue,
+      bord = long ? 8 : 9;
     ctx.fillStyle = p.type === 3 ? p.bas : p.haut;
     ctx.beginPath();
     ctx.moveTo(-6, -46);
     ctx.lineTo(6, -46);
-    ctx.lineTo(p.type === 3 ? 8 : 9, p.type === 3 ? -6 : -22);
-    ctx.lineTo(p.type === 3 ? -8 : -9, p.type === 3 ? -6 : -22);
+    ctx.lineTo(bord, long ? -6 : -22);
+    ctx.lineTo(-bord, long ? -6 : -22);
     ctx.fill();
   } else rect(-6.5, -47, 13, sportif ? 18 : 22, p.haut);
+  if (p.smoking) {
+    rect(-2, -46, 4.4, 14, "#f8f8f4"); // plastron et nœud papillon
+    rect(-2.4, -46.6, 5.2, 2.2, "#111");
+  }
   if (ouvrier) {
     rect(-6.5, -40, 13, 2.4, "#f4f4f4"); // bandes réfléchissantes du gilet
     rect(-6.5, -33, 13, 2.4, "#f4f4f4");
@@ -116,6 +122,10 @@ function dessinerPassant(p, o) {
       bx = 9;
       by = -50;
     }
+    if (p.verre && k === 1) {
+      bx = 9;
+      by = p.saut ? -60 : -41; // verre levé quand on danse
+    }
     ctx.beginPath();
     ctx.moveTo(0, -44);
     ctx.lineTo(bx, by);
@@ -140,6 +150,11 @@ function dessinerPassant(p, o) {
       ctx.arc(9, -41 - i * 5, 3.6, 0, 7);
       ctx.fill();
     });
+  }
+  if (p.verre) {
+    const y = p.saut ? -68 : -49;
+    rect(6.8, y, 4.8, 8, p.verre);
+    rect(6.8, y, 4.8, 1.2, "rgba(255,255,255,0.8)");
   }
   if (p.telephone) {
     // téléphone brandi : l'écran éclaire la main

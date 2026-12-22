@@ -148,9 +148,47 @@ const ZONES = [
       { nom: "Glacier Hanna Mitri", fin: 7400 },
     ],
   },
-  { id: "marmkhael", nom: "Mar Mikhaël : bars & églises", ciel: ["#1a1a40", "#5b2c6f"] },
-  { id: "gemmayze", nom: "Gemmayzé : manoushé & falafel", ciel: ["#e67e22", "#fad7a0"] },
-  { id: "teta", nom: "Chez Téta", ciel: ["#f9e79f", "#fef9e7"] },
+  {
+    id: "marmkhael",
+    nom: "Mar Mikhaël, la nuit",
+    ciel: ["#0b1030", "#43306a"],
+    nuit: true,
+    largeur: 7900,
+    sections: [
+      { nom: "Rue d'Arménie", fin: 2180 },
+      { nom: "Les escaliers peints", fin: 2800 },
+      { nom: "Cafés & fêtards", fin: 4000 },
+      { nom: "La station-service", fin: 5300 },
+      { nom: "Les derniers bars", fin: 5900 },
+      { nom: "Électricité du Liban", fin: 6800 },
+      { nom: "Le port & le silo", fin: 7900 },
+    ],
+  },
+  {
+    id: "gemmayze",
+    nom: "Gemmayzé & Sursock",
+    ciel: ["#6fb2e8", "#fbe3c0"],
+    largeur: 6800,
+    sections: [
+      { nom: "Mayrig & les restaurants", fin: 1100 },
+      { nom: "Maisons & daraj", fin: 2850 },
+      { nom: "Collège du Sacré-Cœur", fin: 3700 },
+      { nom: "Maison Sursock", fin: 4280 },
+      { nom: "Immeuble Sursock", fin: 4760 },
+      { nom: "Musée Sursock", fin: 5600 },
+      { nom: "Affaires étrangères", fin: 6800 },
+    ],
+  },
+  {
+    id: "teta",
+    nom: "Chez Téta",
+    ciel: ["#6fb2e8", "#fbe3c0"],
+    largeur: 2200,
+    sections: [
+      { nom: "Immeuble Hochar", fin: 900 },
+      { nom: "La maison de Téta", fin: 2200 },
+    ],
+  },
 ];
 
 // Largeur par défaut = ZONE_LARGEUR ; x0 = position cumulée de chaque zone
@@ -164,4 +202,4 @@ ZONES.forEach((z) => {
 });
 
 const FIN_MONDE = cumul;
-const TETA_X = ZONES[ZONES.length - 1].x0 + 800;
+const TETA_X = ZONES[ZONES.length - 1].x0 + 1500; // arrivée : sa fenêtre est un peu plus loin (zones/gemmayze/teta.js)

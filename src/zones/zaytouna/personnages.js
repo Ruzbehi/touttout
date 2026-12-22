@@ -255,9 +255,9 @@ function dessinerTerrasse(p, o) {
   const t = temps + p.dx * 0.01;
   ctx.save();
   ctx.translate(x, y);
-  rect(-1.5, -104, 3, 74, "#8d949a");
+  if (!p.sansParasol) rect(-1.5, -104, 3, 74, "#8d949a");
   if (p.parasol) sprite(p.parasol, -86, -130, 0.75);
-  else
+  else if (!p.sansParasol)
     for (let i = 0; i < 6; i++) {
       ctx.fillStyle = i % 2 ? "#fff" : p.c1;
       ctx.beginPath();

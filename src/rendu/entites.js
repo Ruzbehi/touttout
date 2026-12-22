@@ -1,4 +1,4 @@
-// Rendu des éléments de jeu : sol, cafés, ennemis, joueur et Téta.
+// Rendu des éléments de jeu : sol, cafés, ennemis et joueur (Téta est dessinée avec son quartier, zones/gemmayze/teta.js).
 
 function dessinerSol() {
   rect(cam, SOL_Y, LARGEUR, 70, "#4e4e4e");
@@ -98,25 +98,4 @@ function dessinerJoueur() {
     ctx.restore();
   }
   sprite("hero" + frameHeros(j), cx, pieds, 1, 0, HERO_W / 2, HERO_H, j.dir < 0);
-}
-
-// Téta qui attend avec un plat de taboulé
-function dessinerTeta() {
-  const x = TETA_X;
-  rect(x - 16, SOL_Y - 50, 32, 50, "#6a1b9a"); // robe
-  rect(x - 14, SOL_Y - 76, 28, 8, "#eee"); // foulard blanc
-  ctx.fillStyle = "#f0c8a0";
-  ctx.beginPath();
-  ctx.arc(x, SOL_Y - 60, 9, 0, 7);
-  ctx.fill(); // visage
-  ctx.fillStyle = "#fff";
-  ctx.beginPath();
-  ctx.ellipse(x + 40, SOL_Y - 12, 28, 8, 0, 0, 7);
-  ctx.fill(); // assiette
-  ctx.fillStyle = "#388e3c";
-  ctx.beginPath();
-  ctx.ellipse(x + 40, SOL_Y - 16, 22, 7, 0, 0, 7);
-  ctx.fill(); // persil
-  for (let k = 0; k < 6; k++) rect(x + 24 + k * 6, SOL_Y - 19 + (k % 2) * 3, 3, 3, "#e53935"); // tomates
-  texte("Yalla habibi, le taboulé refroidit !", x, SOL_Y - 90, 14, "#4a235a", "center");
 }

@@ -25,6 +25,7 @@ function draw() {
     if (z.x0 + z.largeur > cam && z.x0 < cam + LARGEUR) dessinerFond(z);
   });
 
+  dessinerBulles();
   dessinerSol();
   dessinerTeta();
   bonus.forEach((b) => {
