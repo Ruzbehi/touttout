@@ -28,6 +28,25 @@ const PASSANTS = (() => {
   }));
 })();
 
+// Chats autour de l'AUB : [distance, options de dessinerChat] ; sur le mur (plan 0.9) et sur le trottoir (plan 1.0)
+const CHATS_MUR_AUB = [
+  [770, { robe: "roux", pose: "dort", ech: 1.1 }],
+  [880, { robe: "smoking", ech: 1.1, dir: -1, phase: 1 }],
+  [1960, { robe: "tigre", ech: 1.1, phase: 2 }],
+  [2160, { robe: "blanc", pose: "dort", ech: 1.1, dir: -1, phase: 3 }],
+  [2300, { robe: "noir", pose: "marche", amp: 80, ech: 1.1, phase: 0.4 }],
+  [2450, { robe: "roux", ech: 1.1, dir: -1, phase: 4 }],
+];
+const CHATS_HAMRA = [
+  [640, { robe: "tigre", pose: "marche", amp: 90, ech: 1.2 }],
+  [980, { robe: "roux", ech: 1.2, phase: 2 }],
+  [1015, { robe: "blanc", ech: 1, dir: -1, phase: 5 }],
+  [1420, { robe: "smoking", pose: "marche", amp: 130, ech: 1.2, phase: 0.9 }],
+  [1760, { robe: "gris", pose: "dort", ech: 1.2 }],
+  [2180, { robe: "tricolore", pose: "marche", amp: 70, ech: 1.2, phase: 1.5 }],
+  [2620, { robe: "noir", ech: 1.2, dir: -1, phase: 3 }],
+];
+
 // Trottoir en dalles, bordure, puis chaussée pavée (les immeubles et l'AUB sont posés dessus)
 function dessinerTrottoirHamra(x0, L) {
   const t = SOL_Y - 34;
@@ -101,6 +120,10 @@ function dessinerHamra(x0, L) {
     [150, 300, 780, 930].forEach((jx) => poser("jardiniere", hall + jx, t + 4, 0.8));
     poser("pin", o + 2020, t + 2, 1.05);
     poser("ficus", o + 2540, t + 4, 0.9);
+    // les chats de l'AUB, perchés sur le mur du campus et au pied des jardinières
+    const mur = t - ASSETS.murAUB.h + 3;
+    CHATS_MUR_AUB.forEach(([dx, c]) => dessinerChat(o + dx, mur, c));
+    [[125, "gris"], [320, "tricolore"], [905, "noir"]].forEach(([dx, robe], i) => dessinerChat(hall + dx, t + 4, { robe, dir: i % 2 ? -1 : 1, ech: 1.15, phase: i }));
   });
 
   // Plan 5 (1.0) : trottoir, lampadaires reliés par des fils, scooters garés, passants
@@ -121,6 +144,7 @@ function dessinerHamra(x0, L) {
       poser((k + n) % 2 ? "scooterBleu" : "scooterRouge", x0 + sx + k * 46, SOL_Y - 11, 0.62);
   });
   PASSANTS.forEach((p) => dessinerPassant(p, x0));
+  CHATS_HAMRA.forEach(([dx, c]) => dessinerChat(x0 + dx, SOL_Y - 17, c));
   ctx.restore();
 }
 

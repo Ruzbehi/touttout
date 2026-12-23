@@ -96,6 +96,27 @@ const DECOR_PLAN_GM = [
   ["arbreFin2", "gmSursockTour", 105, 0.8], ["palmier", "gmMusee", -370, 1], ["palmier", "gmMusee", 370, 1],
 ];
 
+// Chats de Gemmayzé : [façade de référence, écart à son centre, options] ; sur le trottoir
+const CHATS_GM = [
+  ["gmMayrig", -105, { robe: "roux", ech: 1.2 }], // il attend les restes de sujuk
+  ["gmMayrig", 128, { robe: "noir", pose: "marche", amp: 50, ech: 1.2, phase: 1 }],
+  ["gmLost", 60, { robe: "tigre", pose: "dort", ech: 1.2 }],
+  ["gmOcre", 40, { robe: "tricolore", ech: 1.2, dir: -1, phase: 2 }],
+  ["gmGraffiti", -40, { robe: "smoking", pose: "marche", amp: 80, ech: 1.2 }],
+  ["gmPierre", 40, { robe: "gris", ech: 1.2, phase: 4 }],
+  ["gmSacreCoeur", 130, { robe: "blanc", pose: "marche", amp: 90, ech: 1.2, phase: 0.6 }],
+  ["gmSursockMaison", -150, { robe: "noir", ech: 1.2, dir: -1, phase: 5 }],
+  ["gmMinistere", -300, { robe: "roux", pose: "marche", amp: 60, ech: 1.2, phase: 1.2 }],
+];
+// sur les marches des daraj : [escalier, hauteur sur la volée (0 en bas), position en travers, options]
+const CHATS_DARAJ_GM = [
+  ["gmDarajCouleurs", 0.12, -0.32, { robe: "noir", phase: 1 }],
+  ["gmDarajCouleurs", 0.4, 0.28, { robe: "blanc", pose: "dort" }],
+  ["gmDarajCouleurs", 0.68, -0.1, { robe: "roux", dir: -1, phase: 3 }],
+  ["gmDarajPierre", 0.2, 0.3, { robe: "tigre", dir: -1, phase: 2 }],
+  ["gmDarajPierre", 0.55, -0.28, { robe: "smoking", pose: "dort" }],
+];
+
 function dessinerTrottoirGM(x0, L, apresLaNuit) {
   const t = SOL_Y - 34,
     a = Math.max(x0, cam - 20),
@@ -181,7 +202,16 @@ function dessinerGemmayze(x0, L) {
   });
 
   // grimpeurs des escaliers
-  [["gmDarajCouleurs", DARAJ_COULEURS], ["gmDarajPierre", DARAJ_PIERRE]].forEach(([nom, geo]) => dessinerGrimpeurs(monde(0.8, FACADE_GM(nom).q), geo));
+  [["gmDarajCouleurs", DARAJ_COULEURS], ["gmDarajPierre", DARAJ_PIERRE]].forEach(([nom, geo]) => {
+    const x = monde(0.8, FACADE_GM(nom).q),
+      { h, cx, bas, haut, l0, l1 } = geo;
+    dessinerGrimpeurs(x, geo);
+    CHATS_DARAJ_GM.filter(([escalier]) => escalier === nom).forEach(([, u, ecart, c]) =>
+      dessinerChat(x + cx + ecart * (l0 - (l0 - l1) * u), t - (h - (bas - u * (bas - haut))), { ech: 1.15 - 0.35 * u, ...c }),
+    );
+  });
+  // un chat fait la sieste sur le mur du ministère
+  dessinerChat(monde(0.8, FACADE_GM("gmMinistere").q + 610), t - (ASSETS.gmMinistere.h - 138), { robe: "gris", pose: "dort", ech: 1.1 });
 
   // Plan 4 (1.0) : trottoir, arbres, terrasses, passants et les scènes devant les monuments
   dessinerTrottoirGM(x0, L, true);
@@ -201,6 +231,7 @@ function dessinerGemmayze(x0, L) {
   const ministere = x0 + POS_GM.gmMinistere;
   dessinerGarde(monde(0.8, FACADE_GM("gmMinistere").q + 292));
   PARTISANS_GM.forEach((p) => dessinerPassant(p, x0));
+  CHATS_GM.forEach(([ref, d, c]) => dessinerChat(x0 + POS_GM[ref] + d, SOL_Y - 17, c));
   BULLES_RAIS.forEach(([d, h], i) => {
     if (Math.sin(temps * 2.6 + i * 2.1) > -0.45) bulle(["Ya Rais Patrick !"], ministere + d, SOL_Y + h + Math.sin(temps * 6 + i) * 2, 15);
   });

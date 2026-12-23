@@ -24,6 +24,25 @@ const VOISINS_TT = [
   figurant(r_tt, { dx: 1040, amp: 80 }),
 ];
 
+// Les chats du quartier de Téta : [distance, options] sur le trottoir
+const CHATS_TT = [
+  [250, { robe: "tricolore", ech: 1.2 }],
+  [590, { robe: "roux", pose: "marche", amp: 50, ech: 1.2 }],
+  [830, { robe: "noir", ech: 1.2, dir: -1, phase: 2 }],
+  [1080, { robe: "tigre", pose: "dort", ech: 1.2, phase: 1 }],
+  [1330, { robe: "blanc", pose: "marche", amp: 60, ech: 1.2, phase: 0.7 }],
+  [1430, { robe: "roux", ech: 1.2, phase: 4 }],
+  [1460, { robe: "gris", ech: 0.9, dir: -1, phase: 1 }],
+  [1790, { robe: "smoking", ech: 1.2, phase: 3 }],
+  [2020, { robe: "tigre", pose: "marche", amp: 60, ech: 1.2, phase: 1.4 }],
+];
+// sur l'immeuble de Téta : [x, y dans le sprite, options]
+const CHATS_BEIT_TETA = [
+  [150, TETA_FENETRE.y - TETA_FENETRE.rambarde, { robe: "blanc", ech: 1, dir: -1, phase: 2 }],
+  [96, TETA_FENETRE.y + 52, { robe: "roux", pose: "dort", ech: 1 }],
+  [372, 504, { robe: "noir", ech: 1.1, dir: -1, phase: 5 }],
+];
+
 function dessinerChezTeta(x0, L) {
   if (typeof ASSETS === "undefined") return; // sprites non chargés
   const t = SOL_Y - 34,
@@ -48,6 +67,11 @@ function dessinerChezTeta(x0, L) {
   [120, 900, 1250].forEach((dx) => poser("lampeVille", x0 + dx, pied, 0.9));
   poser("renault5", x0 + 660, SOL_Y - 17, 0.76);
   VOISINS_TT.forEach((p) => dessinerPassant(p, x0));
+  CHATS_TT.forEach(([dx, c]) => dessinerChat(x0 + dx, SOL_Y - 17, c));
+  // chez Téta : sur la rambarde du balcon voisin, sur le climatiseur et sur la grille du muret
+  const bord = FENETRE_TETA_X - TETA_FENETRE.x,
+    haut = t - ASSETS.gmBeitTeta.h;
+  CHATS_BEIT_TETA.forEach(([sx, sy, c]) => dessinerChat(bord + sx, haut + sy, c));
   dessinerHommeParapluie(x0 + 470, SOL_Y - 18);
   dessinerCables(x0, 80, 1200, 640);
   ctx.restore();
