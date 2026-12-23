@@ -39,3 +39,5 @@ requestAnimationFrame((t) => {
   dernier = t;
   boucle(t);
 });
+
+charger();

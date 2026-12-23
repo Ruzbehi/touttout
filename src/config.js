@@ -18,7 +18,7 @@ const BLOCUS_W = 100,
 const BLOCUS_SPRITE_W = 120,
   BLOCUS_SPRITE_H = 75.8; // mêmes valeurs que dans png() ; ratio du PNG (532:336)
 const BLOCUS_FRAMES = 25,
-  BLOCUS_FPS = 20; // animation en boucle : assets/manifestant/frame-001..025.png
+  BLOCUS_FPS = 20; // animation en boucle : assets/manifestant/frame-001..025.webp
 const AVION_VOL_W = 280,
   AVION_VOL_H = 118; // avion MEA ennemi (même ratio que le PNG) : le plus grand ennemi
 const AVION_HAUT = 190; // hauteur (au-dessus du sol) du centre de l'avion ET des cafés aériens : il faut sauter haut pour les atteindre
@@ -36,7 +36,7 @@ const CHARBONS_INIT = 3; // vies (charbons du narguilé)
 const DUREE_INVINCIBLE = 1.5; // secondes après un coup
 const PX_PAR_METRE = 20; // le score est la distance parcourue en mètres
 const DUREE_CAFE = 5; // secondes d'invincibilité (et de brillance) après un café
-// Héros animé : frames assets/hero/frame-NNN.png (course, 18-20 impulsion, 21-23 en l'air, 24-25 descente, 26-27 réception)
+// Héros animé : frames assets/hero/frame-NNN.webp (course, 18-20 impulsion, 21-23 en l'air, 24-25 descente, 26-27 réception)
 const HERO_FRAMES_COURSE = [0, 1, 2, 3, 4, 5, 6, 7];
 const HERO_FRAMES = [...HERO_FRAMES_COURSE, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
   HERO_W = 58.2,
@@ -48,9 +48,9 @@ const HERO_DUREE_IMPULSION = 0.12; // secondes passées sur les frames 18-20 apr
 const HERO_DUREE_RECEPTION = 0.14; // secondes passées sur les frames 26-27 après l'atterrissage
 const DELAI_REJOUER = 0.6; // secondes avant qu'un tap relance la partie depuis l'écran de fin
 
-// Véhicules roulants : sprite (assets/<fichier>.png, nez à droite), taille en px de jeu (= hitbox, ratio du PNG),
+// Véhicules roulants : sprite (assets/<fichier>.webp, nez à droite), taille en px de jeu (= hitbox, ratio de l'image),
 // vitesse vers la gauche et marge basse (pixels transparents sous les roues, à augmenter si le véhicule flotte)
-// Un véhicule animé a `frames` et `fps` : ses images sont assets/<fichier>/frame-001..NNN.png (en boucle)
+// Un véhicule animé a `frames` et `fps` : ses images sont assets/<fichier>/frame-001..NNN.webp (en boucle)
 // Tailles : scooter < taxi < van < bus ; vitesses : bus < van < hummer < taxi < scooter
 const DEFS_VEHICULES = {
   scooter: { fichier: "scooter", w: 56, h: 57, v: 340, marge: 0 },

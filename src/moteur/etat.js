@@ -3,11 +3,13 @@
 const cv = document.getElementById("jeu");
 const ctx = cv.getContext("2d");
 
-const RES = 2; // résolution interne : 2 = net sur écrans HD (3 pour Retina/4K)
+// Résolution interne : 2 = net sur écrans HD. 1,5 sur écran tactile : le cache des sprites tient dans la mémoire
+// canvas d'un téléphone (limitée sur iOS) et chaque image coûte moins à dessiner
+const RES = matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
 cv.width = LARGEUR * RES;
 cv.height = HAUTEUR * RES;
 
-let etat = "titre"; // titre | jeu | perdu | gagne
+let etat = "chargement"; // chargement | titre | jeu | perdu | gagne
 
 let joueur,
   bonus,

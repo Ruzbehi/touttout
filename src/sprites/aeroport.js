@@ -1,6 +1,6 @@
 // Sprites de l'aéroport de Beyrouth : avion MEA, terminaux, tour de contrôle, coupole, voitures, abribus.
 
-png("avionMEA", "assets/avionMEA.png", 400, 168);
+png("avionMEA", "assets/avionMEA.webp", 400, 168);
 
 // Tour de contrôle : cabine vitrée, fût en béton, antenne
 svg(

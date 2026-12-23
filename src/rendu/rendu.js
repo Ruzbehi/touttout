@@ -10,24 +10,32 @@ function interpolerJoueur(a) {
   cam = aligner(calculerCam(xRendu));
 }
 
+// Décors des quartiers visibles, bulles, sol et Téta : tout ce qui ne dépend pas de la partie en cours
+function dessinerMonde() {
+  ZONES.forEach((z) => {
+    if (z.x0 + z.largeur > cam && z.x0 < cam + LARGEUR) dessinerFond(z);
+  });
+  dessinerBulles();
+  dessinerSol();
+  dessinerTeta();
+}
+
 function draw() {
   ctx.setTransform(RES, 0, 0, RES, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.clearRect(0, 0, LARGEUR, HAUTEUR);
+  if (etat === "chargement") {
+    dessinerChargement();
+    return;
+  }
   if (etat === "titre") {
     dessinerTitre();
     return;
   }
   ctx.save();
   ctx.translate(-cam, 0);
-  ZONES.forEach((z) => {
-    if (z.x0 + z.largeur > cam && z.x0 < cam + LARGEUR) dessinerFond(z);
-  });
-
-  dessinerBulles();
-  dessinerSol();
-  dessinerTeta();
+  dessinerMonde();
   bonus.forEach((b) => {
     if (!b.pris) dessinerBonus(b);
   });

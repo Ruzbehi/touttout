@@ -14,7 +14,7 @@ function svg(nom, w, h, contenu) {
   ASSETS[nom] = { img, w, h };
 }
 
-// Crée un sprite PNG : on garde l'original pleine résolution
+// Sprite image (WebP) : on garde l'original pleine résolution
 function png(nom, url, w, h) {
   const img = new Image();
   img.src = url;
