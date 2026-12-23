@@ -18,7 +18,6 @@ function dessinerHUD() {
   // Barre de progression vers Téta
   rect(LARGEUR - 170, 18, 140, 8, "#555");
   rect(LARGEUR - 170, 18, 140 * Math.min(1, joueur.x / TETA_X), 8, "#8bc34a");
-  texte(muet ? "Son : OFF" : "Son : ON", LARGEUR - 16, 38, 11, "#bbb", "right"); // zone tactile (voir entrees.js)
 }
 
 function dessinerTitre() {

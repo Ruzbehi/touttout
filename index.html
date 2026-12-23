@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Plein écran quand le jeu est lancé depuis l'écran d'accueil du téléphone -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Beyrouth Jump</title>
     <style>
       body {
@@ -15,8 +18,17 @@
         height: 100dvh;
         overflow: hidden;
         overscroll-behavior: none;
+        /* un appui long ne doit rien sélectionner */
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #scene {
+        position: relative;
       }
       canvas {
+        display: block;
         background: #000;
         width: min(100vw, calc(100dvh * 16 / 9));
         height: auto;
@@ -24,15 +36,71 @@
         border: 2px solid #c9a227;
         box-sizing: border-box;
         touch-action: none; /* pas de scroll ni de zoom au tap */
-        user-select: none;
-        -webkit-user-select: none;
-        -webkit-touch-callout: none;
-        -webkit-tap-highlight-color: transparent;
+      }
+      #boutons {
+        position: absolute;
+        top: calc(100% * 44 / 540 + 8px); /* juste sous la barre du score */
+        right: 8px;
+        display: flex;
+        gap: 8px;
+      }
+      @media (orientation: portrait) {
+        #boutons {
+          top: calc(100% + 8px); /* sous le jeu, trop petit pour les porter */
+        }
+      }
+      button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.55);
+        border: 1px solid #c9a227;
+        border-radius: 8px;
+        cursor: pointer;
+        touch-action: none;
+      }
+      button[hidden] {
+        display: none;
+      }
+      button svg {
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #bouton-son .coupe,
+      #bouton-son.muet .ondes {
+        display: none;
+      }
+      #bouton-son.muet .coupe {
+        display: inline;
       }
     </style>
   </head>
   <body>
-    <canvas id="jeu" width="960" height="540"></canvas>
+    <div id="scene">
+      <canvas id="jeu" width="960" height="540"></canvas>
+      <div id="boutons">
+        <button id="bouton-son" type="button" aria-label="Couper le son" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" />
+            <path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" />
+            <path class="coupe" d="M16.5 9.5l5 5m0-5l-5 5" />
+          </svg>
+        </button>
+        <button id="bouton-plein" type="button" aria-label="Plein écran" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+          </svg>
+        </button>
+      </div>
+    </div>
 
     <!-- Scripts classiques (pas de modules : le jeu s'ouvre directement en file://).
          L'ordre compte : un fichier ne peut utiliser au chargement que ce qui précède. -->
